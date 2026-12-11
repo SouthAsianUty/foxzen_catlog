@@ -178,6 +178,9 @@ function updateSettings(patch) {
     }
   }
 
+  if (patch.supplierApiKey !== undefined && patch.qamifyApiKey === undefined) {
+    next.qamifyApiKey = String(patch.supplierApiKey || '').trim();
+  }
   if (next.usdToInrRate !== undefined) {
     const rate = Number(next.usdToInrRate);
     next.usdToInrRate = Number.isFinite(rate) && rate > 0 ? rate : 88;

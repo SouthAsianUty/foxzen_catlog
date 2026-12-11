@@ -71,7 +71,7 @@
     const hiddenCount = adminProducts.filter((p) => p.hidden).length;
 
     el.innerHTML = `
-      <div class="adm-kpi"><div class="adm-kpi-label">Synced from @Qamify_bot</div><div class="adm-kpi-val">${total}</div></div>
+      <div class="adm-kpi"><div class="adm-kpi-label">Synced Products</div><div class="adm-kpi-val">${total}</div></div>
       <div class="adm-kpi"><div class="adm-kpi-label">Live In Stock</div><div class="adm-kpi-val" style="color:#047857">${inStock}</div></div>
       <div class="adm-kpi"><div class="adm-kpi-label">Custom Priced by You</div><div class="adm-kpi-val" style="color:#2563eb">${customCount}</div></div>
       <div class="adm-kpi"><div class="adm-kpi-label">Hidden from Store</div><div class="adm-kpi-val" style="color:#64748b">${hiddenCount}</div></div>
@@ -363,7 +363,7 @@
     document.getElementById('setSol').value = s.solAddress || '';
 
     document.getElementById('setSyncMode').value = s.syncMode || 'auto';
-    document.getElementById('setQamifyKey').value = s.qamifyApiKey || '';
+    document.getElementById('setSupplierKey').value = s.supplierApiKey || '';
     document.getElementById('setSyncInterval').value = s.syncIntervalSeconds ?? 60;
     document.getElementById('setAdminUser').value = s.adminUsername || 'admin';
     document.getElementById('setNewPass').value = '';
@@ -456,7 +456,7 @@
         const json = await res.json();
         if (!json.success) throw new Error('Sync failed');
         await loadCatalog();
-        showToast('Live stock synced from @Qamify_bot!');
+        showToast('Live stock synced successfully!');
       } catch (e) {
         showToast(e.message, true);
       } finally {
@@ -643,7 +643,7 @@
         btcAddress: document.getElementById('setBtc').value.trim(),
         solAddress: document.getElementById('setSol').value.trim(),
         syncMode: document.getElementById('setSyncMode').value,
-        qamifyApiKey: document.getElementById('setQamifyKey').value.trim(),
+        supplierApiKey: document.getElementById('setSupplierKey').value.trim(),
         syncIntervalSeconds: Number(document.getElementById('setSyncInterval').value) || 60,
         adminUsername: document.getElementById('setAdminUser').value.trim(),
         newPassword: document.getElementById('setNewPass').value

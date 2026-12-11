@@ -21,7 +21,7 @@
     <div class="adm-login-card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px" id="admLoginBrand"></div>
       <h1 style="margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-0.02em">Admin Login</h1>
-      <p style="margin:0 0 22px;font-size:13.5px;color:#64748b">Manage live @Qamify_bot synced products, custom prices, and orders.</p>
+      <p style="margin:0 0 22px;font-size:13.5px;color:#64748b">Manage live inventory, custom prices, and customer orders.</p>
       <form id="admLoginForm">
         <div class="co-field">
           <label for="admUser">Username</label>
@@ -209,15 +209,15 @@
             </div>
 
             <div class="adm-card">
-              <h3 style="margin:0 0 14px;font-size:16px">@Qamify_bot Live Sync</h3>
+              <h3 style="margin:0 0 14px;font-size:16px">Live Inventory Sync</h3>
               <div class="co-field">
                 <label>Sync Source</label>
                 <select id="setSyncMode" class="co-input">
                   <option value="auto">Automatic Live Catalog (Zero API Key Needed)</option>
-                  <option value="reseller_api">Qamify Reseller API v1 Overlay (Wholesale Cost)</option>
+                  <option value="reseller_api">Reseller API Overlay (Wholesale Cost)</option>
                 </select>
               </div>
-              <div class="co-field"><label>Qamify Reseller API Key (optional)</label><input id="setQamifyKey" class="co-input" placeholder="qamify_..." /></div>
+              <div class="co-field"><label>Supplier API Key (optional)</label><input id="setSupplierKey" class="co-input" placeholder="Enter supplier API key" /></div>
               <div class="co-field"><label>Auto-Sync Interval (seconds, min 15)</label><input id="setSyncInterval" type="number" min="15" class="co-input" /></div>
             </div>
 

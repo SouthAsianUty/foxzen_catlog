@@ -163,7 +163,6 @@
                 <button type="button" class="fx-cur-btn ${cur === 'INR' ? 'active' : ''}" data-cur="INR">₹ INR</button>
                 <button type="button" class="fx-cur-btn ${cur === 'USD' ? 'active' : ''}" data-cur="USD">$ USD</button>
               </div>
-              <a href="/admin" class="dv-btn-ghost">Admin</a>
               <a href="/#products" class="dv-btn-ink">Explore</a>
               <button type="button" class="dv-mobile-menu-btn" id="fxMobileMenuBtn" aria-label="Menu">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -180,7 +179,6 @@
                 : ''
             }
             <a href="${escapeHtml(primarySupportUrl)}" target="_blank" rel="noopener" class="dv-nav-link">WhatsApp Support</a>
-            <a href="/admin" class="dv-nav-link">Admin Panel</a>
           </div>
         </header>
       `;
@@ -229,7 +227,6 @@
                 <h4>Account</h4>
                 <a href="/orders">Track My Order</a>
                 <a href="/checkout">Quick Checkout</a>
-                <a href="/admin">Admin Dashboard</a>
               </div>
               <div class="dv-footer-col">
                 <h4>Help &amp; Community</h4>

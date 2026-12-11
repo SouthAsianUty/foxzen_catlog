@@ -280,7 +280,8 @@ app.post('/api/admin/logout', (req, res) => {
 app.get('/api/admin/catalog', requireAdmin, (req, res) => {
   const catalog = getAdminCatalog();
   const settings = getSettings();
-  const { adminPasswordHash: _ph, sessionSecret: _ss, ...safeSettings } = settings;
+  const { adminPasswordHash: _ph, sessionSecret: _ss, qamifyApiKey, ...rest } = settings;
+  const safeSettings = { ...rest, supplierApiKey: qamifyApiKey || '' };
   res.json({
     success: true,
     data: {
@@ -339,15 +340,15 @@ app.put('/api/admin/orders/:code', requireAdmin, (req, res) => {
 });
 
 app.get('/api/admin/settings', requireAdmin, (req, res) => {
-  const { adminPasswordHash: _ph, sessionSecret: _ss, ...safeSettings } = getSettings();
-  res.json({ success: true, data: safeSettings });
+  const { adminPasswordHash: _ph, sessionSecret: _ss, qamifyApiKey, ...rest } = getSettings();
+  res.json({ success: true, data: { ...rest, supplierApiKey: qamifyApiKey || '' } });
 });
 
 app.put('/api/admin/settings', requireAdmin, (req, res) => {
   const updated = updateSettings(req.body || {});
   startAutoSync();
-  const { adminPasswordHash: _ph, sessionSecret: _ss, ...safeSettings } = updated;
-  res.json({ success: true, data: safeSettings });
+  const { adminPasswordHash: _ph, sessionSecret: _ss, qamifyApiKey, ...rest } = updated;
+  res.json({ success: true, data: { ...rest, supplierApiKey: qamifyApiKey || '' } });
 });
 
 // ---------- CLEAN PAGE ROUTES ----------
