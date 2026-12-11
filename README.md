@@ -1,6 +1,6 @@
 # Foxzen Digital — Live Digital Subscriptions Storefront
 
-A full-stack digital storefront built for **Foxzen Digital** inspired by `qamify.co`, featuring real-time product & stock syncing with `@Qamify_bot`, a built-in custom pricing & details Admin Panel (INR & USD), BharatPe UPI QR & Binance Pay checkout, and customer order tracking.
+A full-stack digital storefront built for **Foxzen Digital**, featuring real-time product & stock syncing, a built-in custom pricing & details Admin Panel (INR & USD), BharatPe UPI QR & Binance Pay checkout, and customer order tracking.
 
 ## Quick Start (Local)
 ```bash

@@ -61,7 +61,16 @@ function isHttpsReq(req) {
 }
 
 app.use(express.json({ limit: '2mb' }));
-app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));
+app.use(
+  express.static(PUBLIC_DIR, {
+    extensions: ['html'],
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      }
+    }
+  })
+);
 
 app.get('/health', (req, res) => {
   const catalog = getStorefrontCatalog();
@@ -353,25 +362,16 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
 
 // ---------- CLEAN PAGE ROUTES ----------
 
-app.get('/product/:slug', (req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, 'product.html'));
-});
+function sendPage(res, filename) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.sendFile(path.join(PUBLIC_DIR, filename));
+}
 
-app.get('/checkout', (req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, 'checkout.html'));
-});
-
-app.get('/orders', (req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, 'orders.html'));
-});
-
-app.get('/admin', (req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, 'admin.html'));
-});
-
-app.get('/', (req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
-});
+app.get('/product/:slug', (req, res) => sendPage(res, 'product.html'));
+app.get('/checkout', (req, res) => sendPage(res, 'checkout.html'));
+app.get('/orders', (req, res) => sendPage(res, 'orders.html'));
+app.get('/admin', (req, res) => sendPage(res, 'admin.html'));
+app.get('/', (req, res) => sendPage(res, 'index.html'));
 
 // Start server + immediate live sync
 app.listen(PORT, '0.0.0.0', () => {
