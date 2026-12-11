@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Foxzen Digital</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/shell.css" />
+  <link rel="stylesheet" href="/css/store.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="admin-body">
+  <div class="fx-top-accent"></div>
+
+  <!-- Login View -->
+  <div id="admLoginView" class="adm-login-wrap" style="display:none">
+    <div class="adm-login-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px" id="admLoginBrand"></div>
+      <h1 style="margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-0.02em">Admin Login</h1>
+      <p style="margin:0 0 22px;font-size:13.5px;color:#64748b">Manage live @Qamify_bot synced products, custom prices, and orders.</p>
+      <form id="admLoginForm">
+        <div class="co-field">
+          <label for="admUser">Username</label>
+          <input id="admUser" class="co-input" required autocomplete="username" value="admin" />
+        </div>
+        <div class="co-field">
+          <label for="admPass">Password</label>
+          <input id="admPass" type="password" class="co-input" required autocomplete="current-password" placeholder="Enter admin password" />
+        </div>
+        <div id="admLoginErr" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c;font-size:13px;font-weight:600"></div>
+        <button type="submit" class="dv-btn-ink" style="width:100%;height:44px;font-size:14.5px">Sign in to Admin</button>
+      </form>
+      <div style="margin-top:16px;text-align:center">
+        <a href="/" style="font-size:13px;color:#64748b">← Back to Foxzen Digital Store</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated Dashboard -->
+  <div id="admAppView" style="display:none">
+    <header class="adm-topbar">
+      <div class="adm-topbar-inner">
+        <div style="display:flex;align-items:center;gap:16px">
+          <a href="/admin" class="fx-brand" id="admHeaderBrand"></a>
+          <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;background:#0f172a;color:#fff;padding:3px 9px;border-radius:99px">Admin</span>
+          <div class="adm-tabs">
+            <button type="button" class="adm-tab-btn active" data-tab="products">Products &amp; Prices</button>
+            <button type="button" class="adm-tab-btn" data-tab="orders">Orders <span id="admPendingBadge"></span></button>
+            <button type="button" class="adm-tab-btn" data-tab="settings">Settings</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span id="admSyncMeta" style="font-size:12px;color:#64748b"></span>
+          <button type="button" id="admSyncBtn" class="dv-btn-outline" style="height:36px;padding:0 14px;font-size:13px">↻ Sync Live Stock</button>
+          <a href="/" target="_blank" class="dv-btn-ghost" style="height:36px;font-size:13px">View Store ↗</a>
+          <button type="button" id="admLogoutBtn" class="dv-btn-ghost" style="height:36px;font-size:13px;color:#b91c1c">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="adm-main">
+      <!-- TAB 1: PRODUCTS & PRICING -->
+      <section id="tab-products">
+        <div class="adm-kpi-grid" id="admProdKpis"></div>
+
+        <!-- Global Pricing Defaults -->
+        <div class="adm-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <div>
+              <div style="font-weight:800;font-size:15.5px">Global Auto-Pricing Fallback</div>
+              <div style="font-size:12.5px;color:#64748b">Applies only to products without a Custom Price below. Saving a Custom ₹ or $ price on any row always overrides this.</div>
+            </div>
+          </div>
+          <div class="adm-global-bar">
+            <div class="adm-mini-field">
+              <label for="gpRate">USD → INR Rate (₹)</label>
+              <input id="gpRate" type="number" step="0.1" min="1" style="width:120px" />
+            </div>
+            <div class="adm-mini-field">
+              <label for="gpMarkup">Default Markup (%)</label>
+              <input id="gpMarkup" type="number" step="1" min="0" style="width:120px" />
+            </div>
+            <div class="adm-mini-field">
+              <label for="gpCurrency">Store Default Currency</label>
+              <select id="gpCurrency" style="width:140px">
+                <option value="INR">INR (₹)</option>
+                <option value="USD">USD ($)</option>
+              </select>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:7px;height:38px;font-size:13px;font-weight:600;cursor:pointer">
+              <input id="gpRoundInr" type="checkbox" /> Round INR up
+            </label>
+            <button type="button" id="saveGlobalPricingBtn" class="dv-btn-ink" style="height:38px;padding:0 18px">Save Global Rules</button>
+          </div>
+        </div>
+
+        <!-- Product Pricing Table -->
+        <div class="adm-card">
+          <div class="adm-filter-row">
+            <input id="admProdSearch" class="co-input" style="max-width:300px;height:40px" placeholder="Search products..." />
+            <select id="admCatFilter" class="co-input" style="max-width:170px;height:40px">
+              <option value="all">All Categories</option>
+              <option value="ai">AI Tools</option>
+              <option value="creative">Design &amp; Video</option>
+              <option value="productivity">Productivity</option>
+              <option value="streaming">Streaming</option>
+              <option value="vpn">VPN</option>
+            </select>
+            <select id="admStockFilter" class="co-input" style="max-width:155px;height:40px">
+              <option value="all">All Stock</option>
+              <option value="in">In Stock Only</option>
+              <option value="out">Sold Out Only</option>
+            </select>
+            <select id="admPriceFilter" class="co-input" style="max-width:175px;height:40px">
+              <option value="all">All Pricing</option>
+              <option value="custom">Custom Priced Only</option>
+              <option value="auto">Auto Priced Only</option>
+            </select>
+          </div>
+
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Live Stock</th>
+                  <th>Bot Cost</th>
+                  <th>Auto Price</th>
+                  <th>Custom ₹ (INR)</th>
+                  <th>Custom $ (USD)</th>
+                  <th>Profit Margin</th>
+                  <th>Show</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admProdTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ORDERS -->
+      <section id="tab-orders" style="display:none">
+        <div class="adm-kpi-grid" id="admOrderKpis"></div>
+        <div class="adm-card">
+          <div class="adm-filter-row">
+            <input id="admOrderSearch" class="co-input" style="max-width:300px;height:40px" placeholder="Search order code, customer, product..." />
+            <select id="admOrderStatusFilter" class="co-input" style="max-width:170px;height:40px">
+              <option value="all">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <button type="button" id="admRefreshOrdersBtn" class="dv-btn-outline" style="height:40px">↻ Refresh</button>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Order Code</th>
+                  <th>Product</th>
+                  <th>Customer</th>
+                  <th>Amount</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admOrdersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SETTINGS -->
+      <section id="tab-settings" style="display:none">
+        <form id="admSettingsForm">
+          <div class="adm-settings-grid">
+            <div class="adm-card">
+              <h3 style="margin:0 0 14px;font-size:16px">Brand &amp; Support</h3>
+              <div class="co-field"><label>Brand Name</label><input id="setBrandName" class="co-input" /></div>
+              <div class="co-field"><label>Hero Headline</label><input id="setTagline" class="co-input" /></div>
+              <div class="co-field"><label>Hero Subtitle</label><textarea id="setHeroSub" rows="2" class="co-textarea"></textarea></div>
+              <div class="co-field"><label>Telegram Support Username (without @)</label><input id="setTgSupport" class="co-input" placeholder="FOXZEN_DIGITAL" /></div>
+              <div class="co-field"><label>Telegram Group / Channel Username (without @)</label><input id="setTgGroup" class="co-input" placeholder="FoxzenDigital" /></div>
+              <div class="co-field"><label>WhatsApp Number (with country code, e.g. 918081031163)</label><input id="setWaNum" class="co-input" /></div>
+              <div class="co-field"><label>WhatsApp Community Link</label><input id="setWaCommunity" class="co-input" placeholder="https://chat.whatsapp.com/..." /></div>
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;cursor:pointer">
+                <input id="setShowTicker" type="checkbox" /> Show Live Purchase Ticker Bar
+              </label>
+            </div>
+
+            <div class="adm-card">
+              <h3 style="margin:0 0 14px;font-size:16px">Payments (UPI &amp; Crypto)</h3>
+              <div class="co-field"><label>UPI ID (for Copy &amp; dynamic QR fallback)</label><input id="setUpiId" class="co-input" placeholder="yourname@upi" /></div>
+              <div class="co-field"><label>UPI Merchant Display Name</label><input id="setUpiName" class="co-input" placeholder="MANISH CHAUHAN" /></div>
+              <div class="co-field"><label>Custom Payment QR Image Path / URL (leave blank for auto QR)</label><input id="setUpiQrImage" class="co-input" placeholder="/assets/payment-qr.png" /></div>
+              <div class="co-field"><label>Binance Pay ID</label><input id="setBinanceId" class="co-input" placeholder="717053382" /></div>
+              <div class="co-field"><label>Binance Pay Account Name</label><input id="setBinanceName" class="co-input" placeholder="User-c034c" /></div>
+              <div class="co-field"><label>USDT (TRC20) Address</label><input id="setUsdt" class="co-input" placeholder="Optional" /></div>
+              <div class="co-field"><label>BTC Address</label><input id="setBtc" class="co-input" placeholder="Optional" /></div>
+              <div class="co-field"><label>SOL Address</label><input id="setSol" class="co-input" placeholder="Optional" /></div>
+            </div>
+
+            <div class="adm-card">
+              <h3 style="margin:0 0 14px;font-size:16px">@Qamify_bot Live Sync</h3>
+              <div class="co-field">
+                <label>Sync Source</label>
+                <select id="setSyncMode" class="co-input">
+                  <option value="auto">Automatic Live Catalog (Zero API Key Needed)</option>
+                  <option value="reseller_api">Qamify Reseller API v1 Overlay (Wholesale Cost)</option>
+                </select>
+              </div>
+              <div class="co-field"><label>Qamify Reseller API Key (optional)</label><input id="setQamifyKey" class="co-input" placeholder="qamify_..." /></div>
+              <div class="co-field"><label>Auto-Sync Interval (seconds, min 15)</label><input id="setSyncInterval" type="number" min="15" class="co-input" /></div>
+            </div>
+
+            <div class="adm-card">
+              <h3 style="margin:0 0 14px;font-size:16px">Admin Security</h3>
+              <div class="co-field"><label>Admin Username</label><input id="setAdminUser" class="co-input" /></div>
+              <div class="co-field"><label>New Password (leave blank to keep current)</label><input id="setNewPass" type="password" class="co-input" placeholder="Min 4 characters" /></div>
+            </div>
+          </div>
+
+          <button type="submit" class="dv-btn-ink" style="height:46px;padding:0 28px;font-size:15px">Save All Settings</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Sticky Unsaved Bulk Save Bar -->
+    <div class="adm-sticky-save" id="admStickySave">
+      <span id="admDirtyCount" style="font-size:13.5px;font-weight:700">0 unsaved price changes</span>
+      <button type="button" id="admDiscardBtn" style="border:1px solid rgba(255,255,255,0.25);background:transparent;color:#fff;padding:7px 14px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer">Discard</button>
+      <button type="button" id="admSaveAllBtn" style="border:none;background:#10b981;color:#fff;padding:8px 18px;border-radius:99px;font-size:13px;font-weight:800;cursor:pointer">Save All Prices</button>
+    </div>
+  </div>
+
+  <!-- Product Details Edit Modal -->
+  <div class="fx-modal-backdrop" id="admProdModal">
+    <div class="adm-modal-card" style="max-width:680px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <h3 style="margin:0;font-size:18px" id="admModalProdTitle">Edit Product Details</h3>
+          <div style="font-size:12px;color:#64748b;margin-top:2px">Edit any field below to customize how this product appears on your storefront &amp; product page.</div>
+        </div>
+        <button type="button" id="admProdModalClose" style="border:none;background:transparent;font-size:22px;cursor:pointer">×</button>
+      </div>
+      <form id="admProdModalForm">
+        <input type="hidden" id="editProdId" />
+        <div class="co-field"><label>Product Title</label><input id="editProdName" class="co-input" /></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <div class="co-field">
+            <label>Category</label>
+            <select id="editProdCat" class="co-input">
+              <option value="">Auto (Synced)</option>
+              <option value="ai">AI Tools</option>
+              <option value="creative">Design &amp; Video</option>
+              <option value="productivity">Productivity</option>
+              <option value="streaming">Streaming</option>
+              <option value="vpn">VPN &amp; Security</option>
+            </select>
+          </div>
+          <div class="co-field">
+            <label>Delivery Type</label>
+            <select id="editProdDelivery" class="co-input">
+              <option value="">Auto (Synced)</option>
+              <option value="auto">Instant Auto-Delivery</option>
+              <option value="manual">Team / Manual Delivery</option>
+            </select>
+          </div>
+          <div class="co-field">
+            <label>Warranty Label</label>
+            <input id="editProdWarranty" class="co-input" placeholder="e.g. 30-day warranty" />
+          </div>
+        </div>
+
+        <div class="co-field"><label>Short Description (shown on product cards &amp; top of page)</label><textarea id="editProdDesc" rows="2" class="co-textarea"></textarea></div>
+        <div class="co-field"><label>About This Product (Overview)</label><textarea id="editProdOverview" rows="3" class="co-textarea"></textarea></div>
+        <div class="co-field"><label>What's Included / Features (1 feature per line)</label><textarea id="editProdFeatures" rows="5" class="co-textarea" placeholder="2,500 Credits&#10;12 Months Validity&#10;Private Account"></textarea></div>
+        <div class="co-field"><label>How It Works / Setup Steps (1 step per line)</label><textarea id="editProdSetup" rows="3" class="co-textarea" placeholder="1. Complete payment via UPI or Binance Pay&#10;2. Receive credentials instantly in My Orders"></textarea></div>
+        <div class="co-field"><label>Activation &amp; Terms</label><textarea id="editProdTerms" rows="4" class="co-textarea"></textarea></div>
+        <div class="co-field"><label>Highlight Notice Banner (yellow callout box on product page)</label><textarea id="editProdNotes" rows="2" class="co-textarea" placeholder="e.g. Instant WhatsApp activation available"></textarea></div>
+
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin-bottom:18px;cursor:pointer">
+          <input id="editProdFeatured" type="checkbox" /> Pin as Featured Product (shows at top of catalog)
+        </label>
+
+        <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding-top:10px;border-top:1px solid #e2e8f0">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="editProdResetPrice" class="dv-btn-outline" style="height:38px;padding:0 14px;font-size:12.5px;color:#b91c1c">Reset Price</button>
+            <button type="button" id="editProdResetDetails" class="dv-btn-outline" style="height:38px;padding:0 14px;font-size:12.5px;color:#64748b">Reset Text to Sync</button>
+          </div>
+          <button type="submit" class="dv-btn-ink" style="height:38px;padding:0 22px">Save Product Details</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Fulfillment Modal -->
+  <div class="fx-modal-backdrop" id="admOrderModal">
+    <div class="adm-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="margin:0;font-size:18px" id="admOrderModalTitle">Manage Order</h3>
+        <button type="button" id="admOrderModalClose" style="border:none;background:transparent;font-size:22px;cursor:pointer">×</button>
+      </div>
+      <div id="admOrderMetaBox" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:16px"></div>
+      <form id="admOrderModalForm">
+        <input type="hidden" id="editOrderCode" />
+        <div class="co-field">
+          <label>Order Status</label>
+          <select id="editOrderStatus" class="co-input">
+            <option value="pending">Pending</option>
+            <option value="paid">Paid (Verified)</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="co-field">
+          <label>Delivered Credentials / License Key (visible to customer on My Orders)</label>
+          <textarea id="editOrderCreds" rows="4" class="co-textarea" style="font-family:var(--font-mono);font-size:12.5px" placeholder="Email: ...&#10;Password: ...&#10;2FA / Instructions: ..."></textarea>
+        </div>
+        <div class="co-field">
+          <label>Internal Admin Notes (private)</label>
+          <textarea id="editOrderNotes" rows="2" class="co-textarea"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button type="submit" class="dv-btn-ink">Save Order Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="adm-toast" id="admToast"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+{
+  "11": {
+    "customPriceInr": 1500,
+    "customPriceUsd": 15.5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:37:20.440Z"
+  },
+  "16": {
+    "customPriceInr": 499,
+    "customPriceUsd": 5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:10.063Z"
+  },
+  "20": {
+    "customPriceInr": 2000,
+    "customPriceUsd": 20,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:23.871Z"
+  },
+  "23": {
+    "customPriceInr": 499,
+    "customPriceUsd": 5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:12.421Z"
+  },
+  "28": {
+    "customPriceInr": 300,
+    "customPriceUsd": 3,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:28.262Z"
+  },
+  "32": {
+    "customPriceInr": 250,
+    "customPriceUsd": 2.5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:22.555Z"
+  },
+  "33": {
+    "customPriceInr": 10,
+    "customPriceUsd": 0.12,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:09.531Z"
+  },
+  "72": {
+    "customPriceInr": 600,
+    "customPriceUsd": 6,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:29.562Z"
+  },
+  "74": {
+    "customPriceInr": 699,
+    "customPriceUsd": 7,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:37:19.832Z"
+  },
+  "75": {
+    "customPriceInr": 450,
+    "customPriceUsd": 4.5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:16.863Z"
+  },
+  "79": {
+    "customPriceInr": 299,
+    "customPriceUsd": 3,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:18.572Z"
+  },
+  "87": {
+    "customPriceInr": 3500,
+    "customPriceUsd": 35,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:15.772Z"
+  },
+  "88": {
+    "customPriceInr": 180,
+    "customPriceUsd": 2,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:15.046Z"
+  },
+  "89": {
+    "customPriceInr": 499,
+    "customPriceUsd": 5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:12.971Z"
+  },
+  "93": {
+    "customPriceInr": 70,
+    "customPriceUsd": 1,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:20.388Z"
+  },
+  "95": {
+    "customPriceInr": 999,
+    "customPriceUsd": 10,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:11.738Z"
+  },
+  "100": {
+    "customPriceInr": 100,
+    "customPriceUsd": 1,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:37:22.106Z"
+  },
+  "103": {
+    "customPriceInr": 1499,
+    "customPriceUsd": 15,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:17.438Z"
+  },
+  "104": {
+    "customPriceInr": 200,
+    "customPriceUsd": 2,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:14.371Z"
+  },
+  "108": {
+    "customPriceInr": 800,
+    "customPriceUsd": 8,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:26.521Z"
+  },
+  "111": {
+    "customPriceInr": 70,
+    "customPriceUsd": 1,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:19.771Z"
+  },
+  "112": {
+    "customPriceInr": 800,
+    "customPriceUsd": 8,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:27.696Z"
+  },
+  "116": {
+    "customPriceInr": 650,
+    "customPriceUsd": 6.5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:21.712Z"
+  },
+  "117": {
+    "customPriceInr": 100,
+    "customPriceUsd": 1.2,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:19.121Z"
+  },
+  "118": {
+    "customPriceInr": 600,
+    "customPriceUsd": 6,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:08.113Z"
+  },
+  "126": {
+    "customPriceInr": 700,
+    "customPriceUsd": 8,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:08.688Z"
+  },
+  "134": {
+    "customPriceInr": 450,
+    "customPriceUsd": 4.5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:11.213Z"
+  },
+  "142": {
+    "customPriceInr": 500,
+    "customPriceUsd": 5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:30.121Z"
+  },
+  "147": {
+    "customPriceInr": 250,
+    "customPriceUsd": 3,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:23.188Z"
+  },
+  "151": {
+    "customPriceInr": 700,
+    "customPriceUsd": 7.5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:37:18.836Z"
+  },
+  "152": {
+    "customPriceInr": 1499,
+    "customPriceUsd": 15,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:25.913Z"
+  },
+  "154": {
+    "customPriceInr": 3400,
+    "customPriceUsd": 34,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:37:21.548Z"
+  },
+  "165": {
+    "customPriceInr": 430,
+    "customPriceUsd": 4.6,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:04.196Z"
+  },
+  "167": {
+    "customPriceInr": 1450,
+    "customPriceUsd": 15,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:35:32.295Z"
+  },
+  "169": {
+    "customPriceInr": 2400,
+    "customPriceUsd": 24,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:16.346Z"
+  },
+  "171": {
+    "customPriceInr": 950,
+    "customPriceUsd": 10,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:35:33.308Z"
+  },
+  "174": {
+    "customPriceInr": 300,
+    "customPriceUsd": 3.5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:35:34.300Z"
+  },
+  "175": {
+    "customPriceInr": 500,
+    "customPriceUsd": 6,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:35:34.983Z"
+  },
+  "176": {
+    "customPriceInr": 999,
+    "customPriceUsd": 10,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:35:35.625Z"
+  },
+  "177": {
+    "customPriceInr": 2700,
+    "customPriceUsd": 28,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:35:36.508Z"
+  },
+  "178": {
+    "customPriceInr": 499,
+    "customPriceUsd": 5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:03.571Z"
+  },
+  "179": {
+    "customPriceInr": 400,
+    "customPriceUsd": 4.1,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:02.546Z"
+  },
+  "180": {
+    "customPriceInr": 150,
+    "customPriceUsd": 1.5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:24.604Z"
+  },
+  "183": {
+    "customPriceInr": 400,
+    "customPriceUsd": 4.5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:06.488Z"
+  },
+  "184": {
+    "customPriceInr": 600,
+    "customPriceUsd": 6.5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:05.905Z"
+  },
+  "185": {
+    "customPriceInr": 690,
+    "customPriceUsd": 7,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:05.297Z"
+  },
+  "186": {
+    "customPriceInr": 250,
+    "customPriceUsd": 3,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:35:37.366Z"
+  },
+  "187": {
+    "customPriceInr": 300,
+    "customPriceUsd": 3,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:36:14.126Z"
+  },
+  "188": {
+    "customPriceInr": 699,
+    "customPriceUsd": 7.5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:01.972Z"
+  },
+  "189": {
+    "customPriceInr": 700,
+    "customPriceUsd": 7.3,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:01.329Z"
+  },
+  "190": {
+    "customPriceInr": 300,
+    "customPriceUsd": 3.5,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:36:23.792Z"
+  },
+  "191": {
+    "customPriceInr": 300,
+    "customPriceUsd": 3.2,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:46:00.674Z"
+  },
+  "192": {
+    "customPriceInr": 500,
+    "customPriceUsd": 5.3,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:38:58.817Z"
+  },
+  "193": {
+    "customPriceInr": 950,
+    "customPriceUsd": 10,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:38:51.543Z"
+  },
+  "194": {
+    "customPriceInr": 2700,
+    "customPriceUsd": 28,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:38:42.553Z"
+  },
+  "195": {
+    "customPriceInr": 999,
+    "customPriceUsd": 10,
+    "hidden": false,
+    "updatedAt": "2026-12-10T01:38:05.733Z"
+  }
+}

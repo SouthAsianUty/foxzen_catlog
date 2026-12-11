@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders — Foxzen Digital</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/shell.css" />
+  <link rel="stylesheet" href="/css/store.css" />
+</head>
+<body>
+  <div id="fx-shell-header"></div>
+
+  <main class="co-wrap" style="max-width:860px">
+    <div style="margin-bottom:24px">
+      <h1 style="margin:0 0 6px;font-size:32px;font-weight:800;letter-spacing:-0.03em">My Orders</h1>
+      <p style="margin:0;color:#64748b">Enter your order code (e.g. <code style="font-family:var(--font-mono)">FXZ-123456</code>) to check live status and reveal delivered credentials.</p>
+    </div>
+
+    <div class="co-card" style="margin-bottom:24px">
+      <form id="orderLookupForm" style="display:flex;gap:10px;flex-wrap:wrap">
+        <input id="orderCodeInput" class="co-input" style="flex:1;min-width:220px;font-family:var(--font-mono);text-transform:uppercase" placeholder="FXZ-123456" />
+        <button type="submit" class="dv-btn-ink" style="height:44px;padding:0 24px">Track Order</button>
+      </form>
+      <div id="recentOrderChips" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+
+    <div id="orderResultArea"></div>
+  </main>
+
+  <div id="fx-shell-footer"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/orders.js"></script>
+</body>
+</html>

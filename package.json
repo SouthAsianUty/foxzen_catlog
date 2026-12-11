@@ -1,0 +1,17 @@
+{
+  "name": "foxzen-digital-store",
+  "version": "1.0.0",
+  "description": "Foxzen Digital storefront with live @Qamify_bot catalog sync, custom admin pricing, and built-in checkout",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}

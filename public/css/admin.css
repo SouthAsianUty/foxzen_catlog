@@ -1,0 +1,365 @@
+body.admin-body {
+  background: #f8fafc;
+}
+
+.adm-login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 0%, #fff1f5 0%, #f8fafc 45%, #f1f5f9 100%);
+}
+
+.adm-login-card {
+  width: 100%;
+  max-width: 410px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 22px;
+  padding: 32px;
+  box-shadow: 0 24px 48px -20px rgba(15, 23, 42, 0.16);
+}
+
+.adm-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.adm-topbar-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.adm-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.adm-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 16px;
+  border-radius: 99px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.adm-tab-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.adm-tab-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.adm-main {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 26px 24px 100px;
+}
+
+.adm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.adm-kpi {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+
+.adm-kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.adm-kpi-val {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.adm-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.adm-global-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.adm-mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.adm-mini-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.adm-mini-field input,
+.adm-mini-field select {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-size: 13.5px;
+  font-weight: 600;
+  background: #ffffff;
+  outline: none;
+}
+
+.adm-mini-field input:focus,
+.adm-mini-field select:focus {
+  border-color: #0f172a;
+}
+
+.adm-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.adm-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+table.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  background: #ffffff;
+}
+
+table.adm-table th {
+  text-align: left;
+  padding: 12px 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+table.adm-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+table.adm-table tr:last-child td {
+  border-bottom: none;
+}
+
+table.adm-table tr.dirty {
+  background: #fffbeb;
+}
+
+table.adm-table tr.row-hidden {
+  opacity: 0.55;
+}
+
+.adm-prod-cell {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 240px;
+}
+
+.adm-prod-cell img {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  object-fit: contain;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.adm-price-input {
+  width: 96px;
+  height: 35px;
+  padding: 0 9px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+}
+
+.adm-price-input:focus {
+  border-color: #0f172a;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+}
+
+.adm-price-input.has-custom {
+  border-color: #10b981;
+  background: #f0fdf4;
+}
+
+.adm-margin-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.adm-margin-pos {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.adm-margin-neg {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.adm-btn-sm {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.adm-btn-sm:hover {
+  background: #f1f5f9;
+}
+
+.adm-btn-sm.primary {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.adm-btn-sm.primary:hover {
+  background: #1e293b;
+}
+
+.adm-sticky-save {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 50;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 12px 20px;
+  border-radius: 99px;
+  box-shadow: 0 20px 44px -10px rgba(15, 23, 42, 0.45);
+  display: none;
+  align-items: center;
+  gap: 16px;
+}
+
+.adm-sticky-save.show {
+  display: flex;
+}
+
+.adm-toast {
+  position: fixed;
+  right: 22px;
+  top: 80px;
+  z-index: 70;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.35);
+  display: none;
+}
+
+.adm-toast.show {
+  display: block;
+}
+
+.adm-modal-card {
+  width: 100%;
+  max-width: 560px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 28px 60px -18px rgba(15, 23, 42, 0.35);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.adm-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 960px) {
+  .adm-kpi-grid,
+  .adm-settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adm-topbar-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 12px 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .adm-kpi-grid,
+  .adm-settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
