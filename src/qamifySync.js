@@ -4,6 +4,7 @@ const {
   LOGOS_DIR,
   getSettings,
   getOverrides,
+  getCustomProducts,
   saveCatalogCache,
   loadCatalogCache
 } = require('./store');
@@ -356,11 +357,98 @@ function transformProduct(raw, override, settings, includeAdminFields = false) {
   return baseObj;
 }
 
+function transformCustomProduct(item, settings, includeAdminFields = false) {
+  const category = normalizeCategory(item.category);
+  const catMeta = getCategoryMeta(category);
+  const stockCount = Math.max(0, Number(item.stock) || 0);
+  const inStock = stockCount > 0;
+  const lowStock = inStock && stockCount <= 5;
+  const rate = Math.max(1, Number(settings.usdToInrRate) || 88);
+  const baseUsd = Math.max(0, Number(item.costUsd) || 0);
+  const costInr = Math.round(baseUsd * rate * 100) / 100;
+  const priceInr = Number(item.priceInr) || 0;
+  const priceUsd = Number(item.priceUsd) || Math.round((priceInr / rate) * 100) / 100;
+  const profitInr = Math.round((priceInr - costInr) * 100) / 100;
+  const profitUsd = Math.round((priceUsd - baseUsd) * 100) / 100;
+  const marginPercent = baseUsd > 0 ? Math.round((profitUsd / baseUsd) * 100) : 100;
+
+  const baseObj = {
+    id: item.id,
+    slug: item.slug,
+    url: `/product/${item.slug}`,
+    name: item.name,
+    originalName: item.name,
+    shortDescription: item.shortDescription || item.overview || '',
+    overview: item.overview || item.shortDescription || '',
+    features: Array.isArray(item.features) ? item.features : [],
+    setupGuide: item.setupGuide || '',
+    terms: item.terms || '',
+    customNotes: item.customNotes || '',
+    category,
+    categoryLabel: catMeta.label,
+    categoryShortLabel: catMeta.shortLabel,
+    categoryColor: catMeta.color,
+    categorySoft: catMeta.soft,
+    delivery: item.delivery === 'manual' ? 'manual' : 'auto',
+    inStock,
+    lowStock,
+    stock: stockCount,
+    soldCount: Math.max(0, Number(item.soldCount) || 0),
+    minQty: Math.max(1, Number(item.minQty) || 1),
+    maxQty: Math.max(1, Number(item.maxQty) || 100),
+    warrantyDays: 0,
+    warrantyHours: 0,
+    warrantyLabel: item.warrantyLabel || null,
+    flashEndsAt: null,
+    emoji: '✨',
+    logoSrc: item.logoSrc || `/api/custom-logo/${item.id}`,
+    featured: Boolean(item.featured),
+    priceInr,
+    priceUsd,
+    bulkTiers: [],
+    liveSynced: false,
+    isCustom: true
+  };
+
+  if (includeAdminFields) {
+    return {
+      ...baseObj,
+      hidden: Boolean(item.hidden),
+      customName: item.name,
+      customShortDescription: item.shortDescription || '',
+      customOverview: item.overview || '',
+      customFeatures: Array.isArray(item.features) ? item.features : [],
+      customSetupGuide: item.setupGuide || '',
+      customTerms: item.terms || '',
+      customWarrantyLabel: item.warrantyLabel || '',
+      customCategory: category,
+      customDelivery: baseObj.delivery,
+      baseUsd,
+      costInr,
+      autoUsd: priceUsd,
+      autoInr: priceInr,
+      profitUsd,
+      profitInr,
+      marginPercent,
+      hasCustomPrice: true,
+      customPriceInr: priceInr,
+      customPriceUsd: priceUsd,
+      overrideUpdatedAt: item.updatedAt || null
+    };
+  }
+
+  return baseObj;
+}
+
 function getStorefrontCatalog() {
   const settings = getSettings();
   const overrides = getOverrides();
 
-  const allTransformed = catalogState.products
+  const customList = getCustomProducts()
+    .filter((item) => !item.hidden)
+    .map((item) => transformCustomProduct(item, settings, false));
+
+  const syncedList = catalogState.products
     .filter((p) => !p.retired && !p.unlisted && p.active !== false)
     .map((raw) => {
       const ov = overrides[String(raw.id)] || {};
@@ -369,7 +457,9 @@ function getStorefrontCatalog() {
     })
     .filter(Boolean);
 
-  // Featured items rise first if marked, then in-stock, preserving Qamify order
+  const allTransformed = [...customList, ...syncedList];
+
+  // Featured items rise first if marked, preserving custom-first order
   const products = allTransformed.sort((a, b) => {
     if (a.featured !== b.featured) return a.featured ? -1 : 1;
     return 0;
@@ -394,15 +484,22 @@ function getAdminCatalog() {
   const settings = getSettings();
   const overrides = getOverrides();
 
-  const products = catalogState.products.map((raw) => {
+  const customList = getCustomProducts().map((item) =>
+    transformCustomProduct(item, settings, true)
+  );
+
+  const syncedList = catalogState.products.map((raw) => {
     const ov = overrides[String(raw.id)] || {};
     return transformProduct(raw, ov, settings, true);
   });
+
+  const products = [...customList, ...syncedList];
 
   return {
     products,
     stats: {
       totalProducts: products.length,
+      customOwnedCount: customList.length,
       inStockProducts: products.filter((p) => p.inStock).length,
       customPricedCount: products.filter((p) => p.hasCustomPrice).length,
       hiddenCount: products.filter((p) => p.hidden).length

@@ -66,12 +66,13 @@
     const el = document.getElementById('admProdKpis');
     if (!el) return;
     const total = adminProducts.length;
+    const ownCount = adminProducts.filter((p) => p.isCustom).length;
     const inStock = adminProducts.filter((p) => p.inStock).length;
     const customCount = adminProducts.filter((p) => p.hasCustomPrice).length;
     const hiddenCount = adminProducts.filter((p) => p.hidden).length;
 
     el.innerHTML = `
-      <div class="adm-kpi"><div class="adm-kpi-label">Synced Products</div><div class="adm-kpi-val">${total}</div></div>
+      <div class="adm-kpi"><div class="adm-kpi-label">Total Products (${ownCount} Yours)</div><div class="adm-kpi-val">${total}</div></div>
       <div class="adm-kpi"><div class="adm-kpi-label">Live In Stock</div><div class="adm-kpi-val" style="color:#047857">${inStock}</div></div>
       <div class="adm-kpi"><div class="adm-kpi-label">Custom Priced by You</div><div class="adm-kpi-val" style="color:#2563eb">${customCount}</div></div>
       <div class="adm-kpi"><div class="adm-kpi-label">Hidden from Store</div><div class="adm-kpi-val" style="color:#64748b">${hiddenCount}</div></div>
@@ -91,6 +92,7 @@
       if (cat !== 'all' && p.category !== cat) return false;
       if (st === 'in' && !p.inStock) return false;
       if (st === 'out' && p.inStock) return false;
+      if (pf === 'own' && !p.isCustom) return false;
       if (pf === 'custom' && !p.hasCustomPrice) return false;
       if (pf === 'auto' && p.hasCustomPrice) return false;
       if (q) {
@@ -111,14 +113,21 @@
         const inrVal = dirty !== undefined ? dirty.customPriceInr : p.customPriceInr ?? '';
         const usdVal = dirty !== undefined ? dirty.customPriceUsd : p.customPriceUsd ?? '';
         const hiddenVal = dirty !== undefined ? dirty.hidden : p.hidden;
+        const stockVal = dirty !== undefined && dirty.stock !== undefined ? dirty.stock : p.stock;
         const preview = calcLivePreview(p, inrVal, usdVal);
         const isPos = preview.profitInr >= 0;
 
-        const stockHtml = !p.inStock
-          ? `<span class="mc-stock-badge mc-stock-out"><span class="mc-stock-dot"></span>Sold out</span>`
-          : p.lowStock
-            ? `<span class="mc-stock-badge mc-stock-low"><span class="mc-stock-dot"></span>${p.stock} left</span>`
-            : `<span class="mc-stock-badge mc-stock-in"><span class="mc-stock-dot"></span>${p.stock} in stock</span>`;
+        const stockHtml = p.isCustom
+          ? `<input type="number" step="1" min="0" class="adm-price-input js-stock" style="width:74px" value="${stockVal}" title="Edit stock" />`
+          : !p.inStock
+            ? `<span class="mc-stock-badge mc-stock-out"><span class="mc-stock-dot"></span>Sold out</span>`
+            : p.lowStock
+              ? `<span class="mc-stock-badge mc-stock-low"><span class="mc-stock-dot"></span>${p.stock} left</span>`
+              : `<span class="mc-stock-badge mc-stock-in"><span class="mc-stock-dot"></span>${p.stock} in stock</span>`;
+
+        const ownPill = p.isCustom
+          ? `<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#f5f3ff;color:#7c3aed;font-size:10px;font-weight:800;vertical-align:middle">MY PRODUCT</span>`
+          : '';
 
         return `
           <tr data-pid="${p.id}" class="${dirty ? 'dirty' : ''} ${hiddenVal ? 'row-hidden' : ''}">
@@ -126,15 +135,14 @@
               <div class="adm-prod-cell">
                 <img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="" loading="lazy" />
                 <div style="min-width:0">
-                  <div style="font-weight:700;color:#0f172a;line-height:1.3">${p.featured ? '★ ' : ''}${Foxzen.escapeHtml(p.name)}</div>
-                  <div style="font-size:11.5px;color:#64748b">${Foxzen.escapeHtml(p.categoryShortLabel)} · ID #${p.id}</div>
+                  <div style="font-weight:700;color:#0f172a;line-height:1.3">${p.featured ? '★ ' : ''}${Foxzen.escapeHtml(p.name)}${ownPill}</div>
+                  <div style="font-size:11.5px;color:#64748b">${Foxzen.escapeHtml(p.categoryShortLabel)} · ${p.isCustom ? 'Custom' : `ID #${p.id}`}</div>
                 </div>
               </div>
             </td>
             <td>${stockHtml}</td>
             <td style="font-family:var(--font-mono);font-size:12.5px;color:#475569">
-              <div>$${Number(p.baseUsd).toFixed(2)}</div>
-              <div style="font-size:11px;color:#94a3b8">≈ ₹${Math.round(p.costInr)}</div>
+              ${p.isCustom ? `<div style="color:#7c3aed;font-weight:700">Own</div>` : `<div>$${Number(p.baseUsd).toFixed(2)}</div><div style="font-size:11px;color:#94a3b8">≈ ₹${Math.round(p.costInr)}</div>`}
             </td>
             <td style="font-family:var(--font-mono);font-size:12.5px;color:#64748b">
               <div>₹${Math.round(p.autoInr)}</div>
@@ -149,9 +157,11 @@
                 placeholder="$${Number(p.autoUsd).toFixed(2)}" value="${usdVal === null ? '' : Foxzen.escapeHtml(usdVal)}" />
             </td>
             <td class="js-margin-cell">
-              <span class="adm-margin-pill ${isPos ? 'adm-margin-pos' : 'adm-margin-neg'}">
-                ${isPos ? '+' : ''}₹${Math.round(preview.profitInr)} (${isPos ? '+' : ''}${preview.marginPct}%)
-              </span>
+              ${
+                p.isCustom
+                  ? `<span class="adm-margin-pill adm-margin-pos">100% Own</span>`
+                  : `<span class="adm-margin-pill ${isPos ? 'adm-margin-pos' : 'adm-margin-neg'}">${isPos ? '+' : ''}₹${Math.round(preview.profitInr)} (${isPos ? '+' : ''}${preview.marginPct}%)</span>`
+              }
             </td>
             <td>
               <input type="checkbox" class="js-visible" ${hiddenVal ? '' : 'checked'} title="Show on storefront" style="width:17px;height:17px;cursor:pointer" />
@@ -159,7 +169,7 @@
             <td>
               <div style="display:flex;gap:6px">
                 <button type="button" class="adm-btn-sm ${dirty ? 'primary' : ''} js-row-save">Save</button>
-                <button type="button" class="adm-btn-sm js-row-edit">Details</button>
+                <button type="button" class="adm-btn-sm js-row-edit">${p.isCustom ? 'Edit' : 'Details'}</button>
               </div>
             </td>
           </tr>
@@ -175,6 +185,7 @@
 
       const inrEl = tr.querySelector('.js-inr');
       const usdEl = tr.querySelector('.js-usd');
+      const stockEl = tr.querySelector('.js-stock');
       const visEl = tr.querySelector('.js-visible');
       const marginCell = tr.querySelector('.js-margin-cell');
       const saveBtn = tr.querySelector('.js-row-save');
@@ -184,37 +195,45 @@
         const inrVal = inrEl.value.trim();
         const usdVal = usdEl.value.trim();
         const hiddenVal = !visEl.checked;
-        dirtyMap.set(pid, {
+        const entry = {
           productId: prod.id,
           customPriceInr: inrVal === '' ? null : Number(inrVal),
           customPriceUsd: usdVal === '' ? null : Number(usdVal),
           hidden: hiddenVal
-        });
+        };
+        if (stockEl) {
+          entry.stock = Math.max(0, Math.floor(Number(stockEl.value) || 0));
+        }
+        dirtyMap.set(pid, entry);
         tr.classList.add('dirty');
         tr.classList.toggle('row-hidden', hiddenVal);
         inrEl.classList.toggle('has-custom', inrVal !== '');
         usdEl.classList.toggle('has-custom', usdVal !== '');
         saveBtn.classList.add('primary');
 
-        const pv = calcLivePreview(prod, inrVal, usdVal);
-        const isPos = pv.profitInr >= 0;
-        marginCell.innerHTML = `<span class="adm-margin-pill ${isPos ? 'adm-margin-pos' : 'adm-margin-neg'}">${isPos ? '+' : ''}₹${Math.round(pv.profitInr)} (${isPos ? '+' : ''}${pv.marginPct}%)</span>`;
+        if (!prod.isCustom) {
+          const pv = calcLivePreview(prod, inrVal, usdVal);
+          const isPos = pv.profitInr >= 0;
+          marginCell.innerHTML = `<span class="adm-margin-pill ${isPos ? 'adm-margin-pos' : 'adm-margin-neg'}">${isPos ? '+' : ''}₹${Math.round(pv.profitInr)} (${isPos ? '+' : ''}${pv.marginPct}%)</span>`;
+        }
         updateStickyBar();
       }
 
       inrEl.addEventListener('input', markDirty);
       usdEl.addEventListener('input', markDirty);
+      if (stockEl) stockEl.addEventListener('input', markDirty);
       visEl.addEventListener('change', markDirty);
 
       saveBtn.onclick = async () => {
         const entry = dirtyMap.get(pid) || {
           customPriceInr: inrEl.value.trim() === '' ? null : Number(inrEl.value.trim()),
           customPriceUsd: usdEl.value.trim() === '' ? null : Number(usdEl.value.trim()),
-          hidden: !visEl.checked
+          hidden: !visEl.checked,
+          ...(stockEl ? { stock: Math.max(0, Math.floor(Number(stockEl.value) || 0)) } : {})
         };
         saveBtn.disabled = true;
         try {
-          const res = await fetch(`/api/admin/products/${pid}`, {
+          const res = await fetch(`/api/admin/products/${encodeURIComponent(pid)}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(entry)
@@ -224,7 +243,7 @@
           dirtyMap.delete(pid);
           updateStickyBar();
           await loadCatalog();
-          showToast(`Saved custom price for ${prod.name}`);
+          showToast(`Saved ${prod.name}`);
         } catch (err) {
           showToast(err.message, true);
         } finally {
@@ -232,8 +251,50 @@
         }
       };
 
-      editBtn.onclick = () => openProductModal(prod);
+      editBtn.onclick = () => (prod.isCustom ? openCustomProductModal(prod) : openProductModal(prod));
     });
+  }
+
+  let pendingLogoDataUrl = '';
+
+  function openCustomProductModal(prod = null) {
+    pendingLogoDataUrl = '';
+    const isEdit = Boolean(prod);
+    document.getElementById('cpId').value = isEdit ? prod.id : '';
+    document.getElementById('admCustomModalTitle').textContent = isEdit
+      ? `Edit My Product: ${prod.name}`
+      : 'Add My Own Product';
+    document.getElementById('cpName').value = isEdit ? prod.name : '';
+    document.getElementById('cpPriceInr').value = isEdit ? prod.priceInr : '';
+    document.getElementById('cpPriceUsd').value = isEdit ? prod.priceUsd : '';
+    document.getElementById('cpStock').value = isEdit ? prod.stock : 10;
+    document.getElementById('cpCategory').value = isEdit ? prod.category : 'ai';
+    document.getElementById('cpDelivery').value = isEdit ? prod.delivery : 'auto';
+    document.getElementById('cpWarranty').value = isEdit ? prod.warrantyLabel || '' : '';
+    document.getElementById('cpLogoFile').value = '';
+    document.getElementById('cpLogoUrl').value =
+      isEdit && prod.logoSrc && !prod.logoSrc.startsWith('/api/custom-logo/') ? prod.logoSrc : '';
+    const prevWrap = document.getElementById('cpLogoPreviewWrap');
+    const prevImg = document.getElementById('cpLogoPreview');
+    if (isEdit && prod.logoSrc) {
+      prevImg.src = prod.logoSrc;
+      prevWrap.style.display = 'flex';
+    } else {
+      prevWrap.style.display = 'none';
+    }
+    document.getElementById('cpShortDesc').value = isEdit ? prod.shortDescription || '' : '';
+    document.getElementById('cpOverview').value = isEdit ? prod.overview || '' : '';
+    document.getElementById('cpFeatures').value =
+      isEdit && Array.isArray(prod.features) ? prod.features.join('\n') : '';
+    document.getElementById('cpSetup').value = isEdit ? prod.setupGuide || '' : '';
+    document.getElementById('cpTerms').value = isEdit ? prod.terms || '' : '';
+    document.getElementById('cpNotes').value = isEdit ? prod.customNotes || '' : '';
+    document.getElementById('cpFeatured').checked = isEdit ? Boolean(prod.featured) : true;
+    document.getElementById('cpVisible').checked = isEdit ? !prod.hidden : true;
+    document.getElementById('cpError').style.display = 'none';
+    document.getElementById('cpDeleteBtn').style.display = isEdit ? 'inline-flex' : 'none';
+    document.getElementById('cpSubmitBtn').textContent = isEdit ? 'Update Product' : 'Create Product';
+    document.getElementById('admCustomModal').classList.add('open');
   }
 
   function openProductModal(prod) {
@@ -415,6 +476,7 @@
       if (dirtyMap.size > 0) return;
       const modalOpen =
         document.getElementById('admProdModal')?.classList.contains('open') ||
+        document.getElementById('admCustomModal')?.classList.contains('open') ||
         document.getElementById('admOrderModal')?.classList.contains('open');
       if (modalOpen) return;
       const activeTab = document.querySelector('.adm-tab-btn.active')?.dataset.tab;
@@ -546,6 +608,91 @@
       document.getElementById(id)?.addEventListener('change', renderOrders);
     });
     document.getElementById('admRefreshOrdersBtn')?.addEventListener('click', loadOrders);
+
+    // Custom Own Product Modal
+    document.getElementById('admAddProductBtn')?.addEventListener('click', () => {
+      openCustomProductModal(null);
+    });
+    document.getElementById('admCustomModalClose')?.addEventListener('click', () => {
+      document.getElementById('admCustomModal').classList.remove('open');
+    });
+    document.getElementById('cpLogoFile')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Logo image must be under 2 MB', true);
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingLogoDataUrl = String(reader.result || '');
+        const prevImg = document.getElementById('cpLogoPreview');
+        const prevWrap = document.getElementById('cpLogoPreviewWrap');
+        if (prevImg && prevWrap) {
+          prevImg.src = pendingLogoDataUrl;
+          prevWrap.style.display = 'flex';
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('admCustomModalForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('cpError');
+      errBox.style.display = 'none';
+      const id = document.getElementById('cpId').value.trim();
+      const payload = {
+        name: document.getElementById('cpName').value.trim(),
+        priceInr: document.getElementById('cpPriceInr').value.trim(),
+        priceUsd: document.getElementById('cpPriceUsd').value.trim(),
+        stock: Number(document.getElementById('cpStock').value) || 0,
+        category: document.getElementById('cpCategory').value,
+        delivery: document.getElementById('cpDelivery').value,
+        warrantyLabel: document.getElementById('cpWarranty').value.trim(),
+        logoUrl: document.getElementById('cpLogoUrl').value.trim(),
+        logoDataUrl: pendingLogoDataUrl || undefined,
+        shortDescription: document.getElementById('cpShortDesc').value.trim(),
+        overview: document.getElementById('cpOverview').value.trim(),
+        features: document.getElementById('cpFeatures').value,
+        setupGuide: document.getElementById('cpSetup').value.trim(),
+        terms: document.getElementById('cpTerms').value.trim(),
+        customNotes: document.getElementById('cpNotes').value.trim(),
+        featured: document.getElementById('cpFeatured').checked,
+        hidden: !document.getElementById('cpVisible').checked
+      };
+      try {
+        const url = id ? `/api/admin/custom-products/${encodeURIComponent(id)}` : '/api/admin/custom-products';
+        const res = await fetch(url, {
+          method: id ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error || 'Failed to save product');
+        document.getElementById('admCustomModal').classList.remove('open');
+        await loadCatalog();
+        showToast(id ? 'Your product updated!' : 'New product added to Foxzen Digital!');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = 'block';
+      }
+    });
+    document.getElementById('cpDeleteBtn')?.addEventListener('click', async () => {
+      const id = document.getElementById('cpId').value.trim();
+      if (!id) return;
+      if (!window.confirm('Delete this product permanently?')) return;
+      const res = await fetch(`/api/admin/custom-products/${encodeURIComponent(id)}`, {
+        method: 'DELETE'
+      });
+      const json = await res.json();
+      if (json.success) {
+        dirtyMap.delete(id);
+        updateStickyBar();
+        document.getElementById('admCustomModal').classList.remove('open');
+        await loadCatalog();
+        showToast('Custom product deleted');
+      }
+    });
 
     // Product Modal
     document.getElementById('admProdModalClose')?.addEventListener('click', () => {

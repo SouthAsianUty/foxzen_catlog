@@ -8,14 +8,17 @@ const DATA_DIR = process.env.DATA_DIR
   : path.join(__dirname, '..', 'data');
 const SEED_OVERRIDES_FILE = path.join(__dirname, '..', 'seed', 'overrides.json');
 const LOGOS_DIR = path.join(DATA_DIR, 'logos');
+const CUSTOM_LOGOS_DIR = path.join(DATA_DIR, 'custom-logos');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const OVERRIDES_FILE = path.join(DATA_DIR, 'overrides.json');
+const CUSTOM_PRODUCTS_FILE = path.join(DATA_DIR, 'custom-products.json');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const CATALOG_CACHE_FILE = path.join(DATA_DIR, 'catalog-cache.json');
 
 function ensureDirs() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.mkdirSync(LOGOS_DIR, { recursive: true });
+  fs.mkdirSync(CUSTOM_LOGOS_DIR, { recursive: true });
 }
 
 function readJson(filePath, fallback) {
@@ -73,6 +76,7 @@ function defaultSettings() {
 
 let settingsCache = null;
 let overridesCache = null;
+let customProductsCache = null;
 let ordersCache = null;
 
 function initStore() {
@@ -104,6 +108,11 @@ function initStore() {
   ordersCache = readJson(ORDERS_FILE, []);
   if (!fs.existsSync(ORDERS_FILE)) {
     writeJsonAtomic(ORDERS_FILE, ordersCache);
+  }
+
+  customProductsCache = readJson(CUSTOM_PRODUCTS_FILE, []);
+  if (!fs.existsSync(CUSTOM_PRODUCTS_FILE)) {
+    writeJsonAtomic(CUSTOM_PRODUCTS_FILE, customProductsCache);
   }
 }
 
@@ -371,9 +380,246 @@ function loadCatalogCache() {
   return readJson(CATALOG_CACHE_FILE, null);
 }
 
+// ---------- Custom Own Products ----------
+
+function saveCustomLogoDataUrl(id, dataUrl) {
+  if (!dataUrl || typeof dataUrl !== 'string') return null;
+  const match = dataUrl.match(/^data:(image\/(?:png|jpeg|jpg|webp|gif|svg\+xml));base64,(.+)$/i);
+  if (!match) return null;
+  const contentType = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
+  const buffer = Buffer.from(match[2], 'base64');
+  if (buffer.length > 2 * 1024 * 1024) {
+    throw new Error('Logo image must be under 2 MB');
+  }
+  ensureDirs();
+  const safeId = String(id).replace(/[^a-zA-Z0-9_-]/g, '');
+  fs.writeFileSync(path.join(CUSTOM_LOGOS_DIR, `${safeId}.bin`), buffer);
+  fs.writeFileSync(
+    path.join(CUSTOM_LOGOS_DIR, `${safeId}.meta.json`),
+    JSON.stringify({ contentType, updatedAt: Date.now() })
+  );
+  return `/api/custom-logo/${safeId}?v=${Date.now()}`;
+}
+
+function readCustomLogoBuffer(id) {
+  const safeId = String(id).replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeId) return null;
+  const dataFile = path.join(CUSTOM_LOGOS_DIR, `${safeId}.bin`);
+  const metaFile = path.join(CUSTOM_LOGOS_DIR, `${safeId}.meta.json`);
+  if (!fs.existsSync(dataFile) || !fs.existsSync(metaFile)) return null;
+  try {
+    const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
+    return {
+      buffer: fs.readFileSync(dataFile),
+      contentType: meta.contentType || 'image/png'
+    };
+  } catch {
+    return null;
+  }
+}
+
+function getCustomProducts() {
+  if (!customProductsCache) initStore();
+  return customProductsCache;
+}
+
+function normalizeFeaturesInput(val) {
+  if (Array.isArray(val)) {
+    return val.map((s) => String(s || '').trim()).filter(Boolean);
+  }
+  return String(val || '')
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function slugifyCustom(name, id) {
+  const base = String(name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return base ? `${base}-${String(id).slice(-4)}` : String(id);
+}
+
+function createCustomProduct(data) {
+  const all = getCustomProducts();
+  const name = String(data.name || '').trim();
+  if (!name) throw new Error('Product name is required');
+
+  const id = `own_${Date.now()}`;
+  const validCats = ['ai', 'creative', 'productivity', 'streaming', 'vpn'];
+  const category = validCats.includes(String(data.category || '').toLowerCase())
+    ? String(data.category).toLowerCase()
+    : 'ai';
+
+  const rate = Math.max(1, Number(getSettings().usdToInrRate) || 88);
+  let priceInr = data.priceInr !== '' && data.priceInr !== undefined && data.priceInr !== null ? Number(data.priceInr) : null;
+  let priceUsd = data.priceUsd !== '' && data.priceUsd !== undefined && data.priceUsd !== null ? Number(data.priceUsd) : null;
+
+  if (priceInr !== null && !Number.isFinite(priceInr)) priceInr = null;
+  if (priceUsd !== null && !Number.isFinite(priceUsd)) priceUsd = null;
+  if (priceInr === null && priceUsd === null) {
+    priceInr = 199;
+    priceUsd = Math.round((priceInr / rate) * 100) / 100;
+  } else if (priceInr !== null && priceUsd === null) {
+    priceUsd = Math.round((priceInr / rate) * 100) / 100;
+  } else if (priceUsd !== null && priceInr === null) {
+    priceInr = Math.ceil(priceUsd * rate);
+  }
+
+  let logoSrc = String(data.logoUrl || '').trim() || null;
+  if (data.logoDataUrl) {
+    const uploadedPath = saveCustomLogoDataUrl(id, data.logoDataUrl);
+    if (uploadedPath) logoSrc = uploadedPath;
+  }
+
+  const now = new Date().toISOString();
+  const item = {
+    id,
+    slug: slugifyCustom(name, id),
+    name,
+    category,
+    delivery: data.delivery === 'manual' ? 'manual' : 'auto',
+    stock: Math.max(0, Math.floor(Number(data.stock) || 0)),
+    soldCount: Math.max(0, Math.floor(Number(data.soldCount) || 0)),
+    priceInr: Math.round(priceInr * 100) / 100,
+    priceUsd: Math.round(priceUsd * 100) / 100,
+    costUsd: Math.max(0, Number(data.costUsd) || 0),
+    minQty: Math.max(1, Math.floor(Number(data.minQty) || 1)),
+    maxQty: Math.max(1, Math.floor(Number(data.maxQty) || 100)),
+    warrantyLabel: String(data.warrantyLabel || '').trim() || null,
+    shortDescription: String(data.shortDescription || '').trim(),
+    overview: String(data.overview || '').trim(),
+    features: normalizeFeaturesInput(data.features),
+    setupGuide: String(data.setupGuide || '').trim(),
+    terms: String(data.terms || '').trim(),
+    customNotes: String(data.customNotes || '').trim(),
+    logoSrc,
+    featured: Boolean(data.featured),
+    hidden: Boolean(data.hidden),
+    createdAt: now,
+    updatedAt: now
+  };
+
+  all.unshift(item);
+  customProductsCache = all;
+  writeJsonAtomic(CUSTOM_PRODUCTS_FILE, customProductsCache);
+  return item;
+}
+
+function updateCustomProduct(id, patch) {
+  const all = getCustomProducts();
+  const idx = all.findIndex((p) => String(p.id) === String(id));
+  if (idx === -1) return null;
+  const cur = all[idx];
+  const next = { ...cur };
+  const rate = Math.max(1, Number(getSettings().usdToInrRate) || 88);
+
+  if (patch.name !== undefined && String(patch.name).trim()) {
+    next.name = String(patch.name).trim();
+  }
+  if (patch.customName !== undefined && String(patch.customName).trim()) {
+    next.name = String(patch.customName).trim();
+  }
+
+  const validCats = ['ai', 'creative', 'productivity', 'streaming', 'vpn'];
+  const catCandidate = patch.category || patch.customCategory;
+  if (catCandidate && validCats.includes(String(catCandidate).toLowerCase())) {
+    next.category = String(catCandidate).toLowerCase();
+  }
+
+  const delCandidate = patch.delivery || patch.customDelivery;
+  if (delCandidate === 'manual' || delCandidate === 'auto') {
+    next.delivery = delCandidate;
+  }
+
+  if (patch.stock !== undefined && patch.stock !== '') {
+    const s = Math.floor(Number(patch.stock));
+    if (Number.isFinite(s) && s >= 0) next.stock = s;
+  }
+  if (patch.soldCount !== undefined && patch.soldCount !== '') {
+    const sc = Math.floor(Number(patch.soldCount));
+    if (Number.isFinite(sc) && sc >= 0) next.soldCount = sc;
+  }
+  if (patch.costUsd !== undefined && patch.costUsd !== '') {
+    const c = Number(patch.costUsd);
+    if (Number.isFinite(c) && c >= 0) next.costUsd = Math.round(c * 100) / 100;
+  }
+
+  const inrIn = patch.priceInr !== undefined ? patch.priceInr : patch.customPriceInr;
+  const usdIn = patch.priceUsd !== undefined ? patch.priceUsd : patch.customPriceUsd;
+  const hasInr = inrIn !== undefined && inrIn !== '' && inrIn !== null && Number.isFinite(Number(inrIn));
+  const hasUsd = usdIn !== undefined && usdIn !== '' && usdIn !== null && Number.isFinite(Number(usdIn));
+
+  if (hasInr && hasUsd) {
+    next.priceInr = Math.round(Number(inrIn) * 100) / 100;
+    next.priceUsd = Math.round(Number(usdIn) * 100) / 100;
+  } else if (hasInr) {
+    next.priceInr = Math.round(Number(inrIn) * 100) / 100;
+    if (usdIn === '' || usdIn === null) {
+      next.priceUsd = Math.round((next.priceInr / rate) * 100) / 100;
+    }
+  } else if (hasUsd) {
+    next.priceUsd = Math.round(Number(usdIn) * 100) / 100;
+    if (inrIn === '' || inrIn === null) {
+      next.priceInr = Math.ceil(next.priceUsd * rate);
+    }
+  }
+
+  if (patch.warrantyLabel !== undefined || patch.customWarrantyLabel !== undefined) {
+    const w = String(patch.warrantyLabel ?? patch.customWarrantyLabel ?? '').trim();
+    next.warrantyLabel = w || null;
+  }
+  if (patch.shortDescription !== undefined || patch.customShortDescription !== undefined) {
+    next.shortDescription = String(patch.shortDescription ?? patch.customShortDescription ?? '').trim();
+  }
+  if (patch.overview !== undefined || patch.customOverview !== undefined) {
+    next.overview = String(patch.overview ?? patch.customOverview ?? '').trim();
+  }
+  if (patch.features !== undefined || patch.customFeatures !== undefined) {
+    next.features = normalizeFeaturesInput(patch.features ?? patch.customFeatures);
+  }
+  if (patch.setupGuide !== undefined || patch.customSetupGuide !== undefined) {
+    next.setupGuide = String(patch.setupGuide ?? patch.customSetupGuide ?? '').trim();
+  }
+  if (patch.terms !== undefined || patch.customTerms !== undefined) {
+    next.terms = String(patch.terms ?? patch.customTerms ?? '').trim();
+  }
+  if (patch.customNotes !== undefined) {
+    next.customNotes = String(patch.customNotes || '').trim();
+  }
+  if (patch.featured !== undefined) next.featured = Boolean(patch.featured);
+  if (patch.hidden !== undefined) next.hidden = Boolean(patch.hidden);
+
+  if (patch.logoUrl !== undefined && String(patch.logoUrl).trim()) {
+    next.logoSrc = String(patch.logoUrl).trim();
+  }
+  if (patch.logoDataUrl) {
+    const uploadedPath = saveCustomLogoDataUrl(cur.id, patch.logoDataUrl);
+    if (uploadedPath) next.logoSrc = uploadedPath;
+  }
+
+  next.updatedAt = new Date().toISOString();
+  all[idx] = next;
+  customProductsCache = all;
+  writeJsonAtomic(CUSTOM_PRODUCTS_FILE, customProductsCache);
+  return next;
+}
+
+function deleteCustomProduct(id) {
+  const all = getCustomProducts();
+  const idx = all.findIndex((p) => String(p.id) === String(id));
+  if (idx === -1) return false;
+  all.splice(idx, 1);
+  customProductsCache = all;
+  writeJsonAtomic(CUSTOM_PRODUCTS_FILE, customProductsCache);
+  return true;
+}
+
 module.exports = {
   DATA_DIR,
   LOGOS_DIR,
+  CUSTOM_LOGOS_DIR,
   initStore,
   getSettings,
   getPublicSettings,
@@ -381,6 +627,11 @@ module.exports = {
   getOverrides,
   setProductOverride,
   bulkUpdateOverrides,
+  getCustomProducts,
+  createCustomProduct,
+  updateCustomProduct,
+  deleteCustomProduct,
+  readCustomLogoBuffer,
   getOrders,
   getOrderByCode,
   createOrder,

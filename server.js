@@ -25,6 +25,10 @@ const {
   updateSettings,
   setProductOverride,
   bulkUpdateOverrides,
+  createCustomProduct,
+  updateCustomProduct,
+  deleteCustomProduct,
+  readCustomLogoBuffer,
   getOrders,
   getOrderByCode,
   createOrder,
@@ -61,7 +65,7 @@ function isHttpsReq(req) {
   return Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https');
 }
 
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '5mb' }));
 app.use(
   express.static(PUBLIC_DIR, {
     extensions: ['html'],
@@ -130,6 +134,20 @@ app.get('/api/products/:slugOrId', (req, res) => {
       syncedAt: catalog.syncedAt
     }
   });
+});
+
+app.get('/api/custom-logo/:id', (req, res) => {
+  const logo = readCustomLogoBuffer(req.params.id);
+  if (!logo) {
+    res.setHeader('Content-Type', 'image/svg+xml');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.send(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FF2E8A"/><stop offset="100%" stop-color="#FF9A3C"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><text x="32" y="42" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="28" font-weight="800">F</text></svg>`
+    );
+  }
+  res.setHeader('Content-Type', logo.contentType);
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.send(logo.buffer);
 });
 
 app.get('/api/logo/:id', async (req, res) => {
@@ -313,14 +331,64 @@ app.post('/api/admin/sync', requireAdmin, async (req, res) => {
   res.json({ success: true, data: catalog });
 });
 
+app.post('/api/admin/custom-products', requireAdmin, (req, res) => {
+  try {
+    const created = createCustomProduct(req.body || {});
+    res.status(201).json({ success: true, data: created });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+app.put('/api/admin/custom-products/:id', requireAdmin, (req, res) => {
+  try {
+    const updated = updateCustomProduct(req.params.id, req.body || {});
+    if (!updated) {
+      return res.status(404).json({ success: false, error: 'Custom product not found' });
+    }
+    res.json({ success: true, data: updated });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+app.delete('/api/admin/custom-products/:id', requireAdmin, (req, res) => {
+  const deleted = deleteCustomProduct(req.params.id);
+  if (!deleted) {
+    return res.status(404).json({ success: false, error: 'Custom product not found' });
+  }
+  res.json({ success: true });
+});
+
 app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
-  const updated = setProductOverride(req.params.id, req.body || {});
+  const id = String(req.params.id || '');
+  if (id.startsWith('own_')) {
+    try {
+      const updated = updateCustomProduct(id, req.body || {});
+      if (!updated) return res.status(404).json({ success: false, error: 'Custom product not found' });
+      return res.json({ success: true, data: updated });
+    } catch (err) {
+      return res.status(400).json({ success: false, error: err.message });
+    }
+  }
+  const updated = setProductOverride(id, req.body || {});
   res.json({ success: true, data: updated });
 });
 
 app.put('/api/admin/products-bulk', requireAdmin, (req, res) => {
   const items = Array.isArray(req.body?.items) ? req.body.items : [];
-  bulkUpdateOverrides(items);
+  const syncedItems = [];
+  for (const item of items) {
+    if (!item || item.productId === undefined) continue;
+    if (String(item.productId).startsWith('own_')) {
+      updateCustomProduct(item.productId, item);
+    } else {
+      syncedItems.push(item);
+    }
+  }
+  if (syncedItems.length > 0) {
+    bulkUpdateOverrides(syncedItems);
+  }
   const catalog = getAdminCatalog();
   res.json({ success: true, data: catalog });
 });
