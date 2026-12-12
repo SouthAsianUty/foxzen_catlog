@@ -12,7 +12,7 @@
   let activeCat = new URLSearchParams(window.location.search).get('cat') || 'all';
   let searchQuery = '';
   let sortBy = 'featured';
-  let inStockOnly = false;
+  let inStockOnly = true;
   let orbitProducts = [];
   let orbitIndex = 0;
   let orbitTimer = null;
@@ -80,8 +80,9 @@
     const tabsEl = document.getElementById('categoryTabs');
     if (!tabsEl) return;
 
-    const counts = { all: allProducts.length };
-    for (const p of allProducts) {
+    const baseList = inStockOnly ? allProducts.filter((p) => p.inStock) : allProducts;
+    const counts = { all: baseList.length };
+    for (const p of baseList) {
       counts[p.category] = (counts[p.category] || 0) + 1;
     }
 
@@ -253,10 +254,13 @@
       });
     }
     if (stockBtn) {
+      stockBtn.classList.toggle('on', inStockOnly);
+      stockBtn.setAttribute('aria-checked', String(inStockOnly));
       stockBtn.addEventListener('click', () => {
         inStockOnly = !inStockOnly;
         stockBtn.classList.toggle('on', inStockOnly);
         stockBtn.setAttribute('aria-checked', String(inStockOnly));
+        renderTabs();
         renderGrid();
       });
     }

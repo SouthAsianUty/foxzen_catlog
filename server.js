@@ -113,7 +113,7 @@ app.get('/api/products/:slugOrId', (req, res) => {
   }
   const catalog = getStorefrontCatalog();
   const related = catalog.products
-    .filter((p) => p.category === product.category && p.id !== product.id)
+    .filter((p) => p.inStock && p.category === product.category && p.id !== product.id)
     .slice(0, 4);
 
   res.json({

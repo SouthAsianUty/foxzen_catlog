@@ -385,13 +385,18 @@
     const q = String(query || '').trim().toLowerCase();
     const list = storeState.products || [];
     const matches = q
-      ? list.filter(
-          (p) =>
-            p.name.toLowerCase().includes(q) ||
-            p.shortDescription.toLowerCase().includes(q) ||
-            p.categoryLabel.toLowerCase().includes(q)
-        )
-      : [...list].sort((a, b) => b.soldCount - a.soldCount).slice(0, 8);
+      ? list
+          .filter(
+            (p) =>
+              p.name.toLowerCase().includes(q) ||
+              p.shortDescription.toLowerCase().includes(q) ||
+              p.categoryLabel.toLowerCase().includes(q)
+          )
+          .sort((a, b) => Number(b.inStock) - Number(a.inStock))
+      : list
+          .filter((p) => p.inStock)
+          .sort((a, b) => b.soldCount - a.soldCount)
+          .slice(0, 8);
 
     const shown = matches.slice(0, 10);
     if (shown.length === 0) {
