@@ -225,10 +225,20 @@ function hydrateFromCacheFirst() {
 function startAutoSync() {
   if (syncTimer) clearInterval(syncTimer);
   const settings = getSettings();
-  const intervalMs = Math.max(15, Number(settings.syncIntervalSeconds) || 60) * 1000;
+  const intervalMs = Math.max(15, Number(settings.syncIntervalSeconds) || 30) * 1000;
   syncTimer = setInterval(() => {
     syncFromQamify().catch(() => {});
   }, intervalMs);
+}
+
+function triggerSyncIfStale() {
+  if (catalogState.syncing) return;
+  const settings = getSettings();
+  const maxAgeMs = Math.max(15, Number(settings.syncIntervalSeconds) || 30) * 1000;
+  const lastMs = catalogState.syncedAt ? new Date(catalogState.syncedAt).getTime() : 0;
+  if (!lastMs || Date.now() - lastMs >= maxAgeMs) {
+    syncFromQamify().catch(() => {});
+  }
 }
 
 function transformProduct(raw, override, settings, includeAdminFields = false) {
@@ -466,6 +476,7 @@ module.exports = {
   hydrateFromCacheFirst,
   syncFromQamify,
   startAutoSync,
+  triggerSyncIfStale,
   getStorefrontCatalog,
   getAdminCatalog,
   getRawProductById,

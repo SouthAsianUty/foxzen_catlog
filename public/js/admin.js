@@ -370,7 +370,7 @@
   }
 
   async function loadCatalog() {
-    const res = await fetch('/api/admin/catalog');
+    const res = await fetch('/api/admin/catalog', { cache: 'no-store' });
     if (res.status === 401) return showLogin();
     const json = await res.json();
     if (!json.success) return;
@@ -378,7 +378,12 @@
     adminSettings = json.data.settings || {};
     const meta = document.getElementById('admSyncMeta');
     if (meta && json.data.syncedAt) {
-      meta.textContent = `● Live synced ${new Date(json.data.syncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      const t = new Date(json.data.syncedAt).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      meta.innerHTML = `<span style="color:#047857;font-weight:700">● Auto-sync live</span> · ${t}`;
     }
     populateSettingsForms();
     renderProductKpis();
@@ -400,10 +405,33 @@
     document.getElementById('admAppView').style.display = 'none';
   }
 
+  let adminAutoTimer = null;
+
+  function startAdminAutoRefresh() {
+    if (adminAutoTimer) clearInterval(adminAutoTimer);
+    adminAutoTimer = setInterval(async () => {
+      if (document.hidden) return;
+      // Never interrupt if admin has unsaved price edits, is typing, or has a modal open
+      if (dirtyMap.size > 0) return;
+      const modalOpen =
+        document.getElementById('admProdModal')?.classList.contains('open') ||
+        document.getElementById('admOrderModal')?.classList.contains('open');
+      if (modalOpen) return;
+      const activeTab = document.querySelector('.adm-tab-btn.active')?.dataset.tab;
+      if (activeTab === 'settings') return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      try {
+        await loadCatalog();
+        if (activeTab === 'orders') await loadOrders();
+      } catch {}
+    }, 30000);
+  }
+
   async function showApp() {
     document.getElementById('admLoginView').style.display = 'none';
     document.getElementById('admAppView').style.display = 'block';
     await Promise.all([loadCatalog(), loadOrders()]);
+    startAdminAutoRefresh();
   }
 
   function bindEvents() {

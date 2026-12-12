@@ -64,7 +64,7 @@ function defaultSettings() {
     solAddress: '',
     qamifyApiKey: process.env.QAMIFY_API_KEY || '',
     syncMode: 'auto', // 'auto' (public catalog) | 'reseller_api'
-    syncIntervalSeconds: 60,
+    syncIntervalSeconds: 30,
     adminUsername: defaultUsername,
     adminPasswordHash: hashPassword(defaultPassword),
     sessionSecret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex')

@@ -359,6 +359,25 @@
       render();
 
       window.addEventListener('foxzen:currency', render);
+
+      // Auto-refresh live stock every 30s while tab is visible
+      async function refreshProductStock() {
+        if (document.hidden) return;
+        try {
+          const r = await fetch(`/api/products/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+          const j = await r.json();
+          if (!j.success || !j.data?.product) return;
+          currentProduct = j.data.product;
+          relatedProducts = j.data.related || [];
+          const maxA = currentProduct.inStock ? Math.min(currentProduct.stock, currentProduct.maxQty || 100) : 1;
+          qty = Math.min(qty, Math.max(currentProduct.minQty || 1, maxA));
+          render();
+        } catch {}
+      }
+      setInterval(refreshProductStock, 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshProductStock();
+      });
     } catch (err) {
       const root = document.getElementById('productPageRoot');
       if (root) {

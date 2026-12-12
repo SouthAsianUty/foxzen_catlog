@@ -41,6 +41,7 @@ const {
   hydrateFromCacheFirst,
   syncFromQamify,
   startAutoSync,
+  triggerSyncIfStale,
   getStorefrontCatalog,
   getAdminCatalog,
   getRawProductById,
@@ -96,6 +97,8 @@ function requireAdmin(req, res, next) {
 // ---------- PUBLIC API ----------
 
 app.get('/api/storefront', (req, res) => {
+  triggerSyncIfStale();
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   const catalog = getStorefrontCatalog();
   res.json({
     success: true,
@@ -107,6 +110,8 @@ app.get('/api/storefront', (req, res) => {
 });
 
 app.get('/api/products/:slugOrId', (req, res) => {
+  triggerSyncIfStale();
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   const product = getStorefrontProductBySlugOrId(req.params.slugOrId);
   if (!product) {
     return res.status(404).json({ success: false, error: 'Product not found' });
@@ -287,6 +292,8 @@ app.post('/api/admin/logout', (req, res) => {
 // ---------- ADMIN PROTECTED API ----------
 
 app.get('/api/admin/catalog', requireAdmin, (req, res) => {
+  triggerSyncIfStale();
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   const catalog = getAdminCatalog();
   const settings = getSettings();
   const { adminPasswordHash: _ph, sessionSecret: _ss, qamifyApiKey, ...rest } = settings;

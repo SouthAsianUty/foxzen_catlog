@@ -229,6 +229,32 @@
       renderHeroOrbit(allProducts);
       renderTabs();
       renderGrid();
+
+      // Seamless live background auto-refresh every 30s (and when returning to tab)
+      async function refreshLiveStock() {
+        if (document.hidden) return;
+        try {
+          const res = await fetch('/api/storefront', { cache: 'no-store' });
+          const json = await res.json();
+          if (!json.success || !json.data) return;
+          allProducts = json.data.products || [];
+          const st = json.data.stats || {};
+          if (statP) statP.textContent = String(st.totalProducts ?? allProducts.length);
+          if (statIn) statIn.textContent = `Products, ${st.inStockProducts ?? 0} in stock`;
+          if (statSold) statSold.textContent = Number(st.unitsSold || 0).toLocaleString();
+          if (syncEl && json.data.syncedAt) {
+            const dt = new Date(json.data.syncedAt);
+            syncEl.textContent = `Live stock updated ${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+          }
+          renderTabs();
+          renderGrid();
+        } catch {}
+      }
+
+      setInterval(refreshLiveStock, 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshLiveStock();
+      });
     } catch (err) {
       const grid = document.getElementById('productsGrid');
       if (grid) {
