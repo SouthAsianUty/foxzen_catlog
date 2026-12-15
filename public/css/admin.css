@@ -249,6 +249,26 @@ table.adm-table tr.drag-over-bottom td {
   min-width: 24px;
 }
 
+.adm-pos-input {
+  width: 50px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+  text-align: center;
+  outline: none;
+}
+
+.adm-pos-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
 .adm-move-btns {
   display: inline-flex;
   gap: 3px;

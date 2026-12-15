@@ -36,12 +36,21 @@
   }
 
   function moveProductToTop(sourceId) {
+    moveProductToPosition(sourceId, 1);
+  }
+
+  function moveProductToPosition(sourceId, targetPos) {
     const ids = adminProducts.map((p) => String(p.id));
     const fromIdx = ids.indexOf(String(sourceId));
-    if (fromIdx <= 0) return;
+    if (fromIdx === -1) return;
+    const clampedPos = Math.max(1, Math.min(ids.length, Math.floor(Number(targetPos) || 1)));
+    const toIdx = clampedPos - 1;
+    if (fromIdx === toIdx) return;
     ids.splice(fromIdx, 1);
-    ids.unshift(String(sourceId));
-    saveNewOrder(ids, 'Moved to #1 Top!');
+    ids.splice(toIdx, 0, String(sourceId));
+    const prod = adminProducts.find((p) => String(p.id) === String(sourceId));
+    const label = prod ? `Moved "${prod.name}" to #${clampedPos}!` : `Moved to position #${clampedPos}!`;
+    saveNewOrder(ids, label);
   }
 
   function showToast(msg, isErr = false) {
@@ -173,9 +182,9 @@
             <td>
               <div class="adm-order-cell">
                 <span class="adm-drag-handle" title="Drag to reorder">⋮⋮</span>
-                <span class="adm-pos-num">#${p.sortPosition || idx + 1}</span>
+                <input type="number" min="1" max="${adminProducts.length}" class="adm-pos-input js-pos-input" value="${p.sortPosition || idx + 1}" title="Type position # and press Enter" />
                 <div class="adm-move-btns">
-                  <button type="button" class="adm-move-btn js-move-top" title="Move to #1 Top" ${idx === 0 && (p.sortPosition || 1) === 1 ? 'disabled' : ''}>⤒</button>
+                  <button type="button" class="adm-move-btn js-move-top" title="Move to #1 Top" ${(p.sortPosition || idx + 1) === 1 ? 'disabled' : ''}>⤒</button>
                   <button type="button" class="adm-move-btn js-move-up" title="Move Up" ${idx === 0 ? 'disabled' : ''}>↑</button>
                   <button type="button" class="adm-move-btn js-move-down" title="Move Down" ${idx === filtered.length - 1 ? 'disabled' : ''}>↓</button>
                 </div>
@@ -235,6 +244,29 @@
       const fidx = Number(tr.dataset.fidx);
       const prod = adminProducts.find((x) => String(x.id) === pid);
       if (!prod) return;
+
+      // Direct Position Number input (type number + Enter or blur)
+      const posInput = tr.querySelector('.js-pos-input');
+      if (posInput) {
+        const commitPos = () => {
+          const val = Math.floor(Number(posInput.value));
+          const currentPos = prod.sortPosition || fidx + 1;
+          if (!Number.isFinite(val) || val < 1) {
+            posInput.value = String(currentPos);
+            return;
+          }
+          if (val !== currentPos) {
+            moveProductToPosition(pid, val);
+          }
+        };
+        posInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            posInput.blur();
+          }
+        });
+        posInput.addEventListener('change', commitPos);
+      }
 
       // Move Top / Up / Down quick buttons
       tr.querySelector('.js-move-top')?.addEventListener('click', () => moveProductToTop(pid));
