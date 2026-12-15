@@ -5,6 +5,7 @@ const {
   getSettings,
   getOverrides,
   getCustomProducts,
+  getProductOrder,
   saveCatalogCache,
   loadCatalogCache
 } = require('./store');
@@ -440,6 +441,22 @@ function transformCustomProduct(item, settings, includeAdminFields = false) {
   return baseObj;
 }
 
+function applyProductOrder(list) {
+  const savedOrder = getProductOrder();
+  const orderMap = new Map(savedOrder.map((id, idx) => [String(id), idx]));
+
+  const sorted = [...list].sort((a, b) => {
+    const aIdx = orderMap.has(String(a.id)) ? orderMap.get(String(a.id)) : Infinity;
+    const bIdx = orderMap.has(String(b.id)) ? orderMap.get(String(b.id)) : Infinity;
+    if (aIdx !== bIdx) return aIdx - bIdx;
+    // Fallback for unarranged items: featured first
+    if (a.featured !== b.featured) return a.featured ? -1 : 1;
+    return 0;
+  });
+
+  return sorted.map((p, idx) => ({ ...p, sortPosition: idx + 1 }));
+}
+
 function getStorefrontCatalog() {
   const settings = getSettings();
   const overrides = getOverrides();
@@ -457,13 +474,7 @@ function getStorefrontCatalog() {
     })
     .filter(Boolean);
 
-  const allTransformed = [...customList, ...syncedList];
-
-  // Featured items rise first if marked, preserving custom-first order
-  const products = allTransformed.sort((a, b) => {
-    if (a.featured !== b.featured) return a.featured ? -1 : 1;
-    return 0;
-  });
+  const products = applyProductOrder([...customList, ...syncedList]);
 
   const inStockCount = products.filter((p) => p.inStock).length;
 
@@ -493,7 +504,7 @@ function getAdminCatalog() {
     return transformProduct(raw, ov, settings, true);
   });
 
-  const products = [...customList, ...syncedList];
+  const products = applyProductOrder([...customList, ...syncedList]);
 
   return {
     products,

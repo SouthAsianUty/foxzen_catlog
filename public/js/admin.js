@@ -4,6 +4,45 @@
   let adminOrders = [];
   let orderSummary = {};
   const dirtyMap = new Map(); // productId -> { customPriceInr, customPriceUsd, hidden }
+  let isDraggingRow = false;
+
+  async function saveNewOrder(newIdList, successMsg = 'Product order saved!') {
+    try {
+      const res = await fetch('/api/admin/product-order', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order: newIdList })
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error || 'Could not save order');
+      adminProducts = json.data.products || adminProducts;
+      renderProductsTable();
+      showToast(successMsg);
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  function moveProductInMaster(sourceId, targetId, position = 'before') {
+    const ids = adminProducts.map((p) => String(p.id));
+    const fromIdx = ids.indexOf(String(sourceId));
+    const toIdx = ids.indexOf(String(targetId));
+    if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+    ids.splice(fromIdx, 1);
+    const updatedTargetIdx = ids.indexOf(String(targetId));
+    const insertIdx = position === 'after' ? updatedTargetIdx + 1 : updatedTargetIdx;
+    ids.splice(insertIdx, 0, String(sourceId));
+    saveNewOrder(ids);
+  }
+
+  function moveProductToTop(sourceId) {
+    const ids = adminProducts.map((p) => String(p.id));
+    const fromIdx = ids.indexOf(String(sourceId));
+    if (fromIdx <= 0) return;
+    ids.splice(fromIdx, 1);
+    ids.unshift(String(sourceId));
+    saveNewOrder(ids, 'Moved to #1 Top!');
+  }
 
   function showToast(msg, isErr = false) {
     const t = document.getElementById('admToast');
@@ -103,12 +142,12 @@
     });
 
     if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:34px;color:#64748b">No matching products found.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:34px;color:#64748b">No matching products found.</td></tr>`;
       return;
     }
 
     tbody.innerHTML = filtered
-      .map((p) => {
+      .map((p, idx) => {
         const dirty = dirtyMap.get(String(p.id));
         const inrVal = dirty !== undefined ? dirty.customPriceInr : p.customPriceInr ?? '';
         const usdVal = dirty !== undefined ? dirty.customPriceUsd : p.customPriceUsd ?? '';
@@ -130,13 +169,24 @@
           : '';
 
         return `
-          <tr data-pid="${p.id}" class="${dirty ? 'dirty' : ''} ${hiddenVal ? 'row-hidden' : ''}">
+          <tr data-pid="${p.id}" data-fidx="${idx}" draggable="true" class="${dirty ? 'dirty' : ''} ${hiddenVal ? 'row-hidden' : ''}">
+            <td>
+              <div class="adm-order-cell">
+                <span class="adm-drag-handle" title="Drag to reorder">⋮⋮</span>
+                <span class="adm-pos-num">#${p.sortPosition || idx + 1}</span>
+                <div class="adm-move-btns">
+                  <button type="button" class="adm-move-btn js-move-top" title="Move to #1 Top" ${idx === 0 && (p.sortPosition || 1) === 1 ? 'disabled' : ''}>⤒</button>
+                  <button type="button" class="adm-move-btn js-move-up" title="Move Up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                  <button type="button" class="adm-move-btn js-move-down" title="Move Down" ${idx === filtered.length - 1 ? 'disabled' : ''}>↓</button>
+                </div>
+              </div>
+            </td>
             <td>
               <div class="adm-prod-cell">
                 <img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="" loading="lazy" />
                 <div style="min-width:0">
                   <div style="font-weight:700;color:#0f172a;line-height:1.3">${p.featured ? '★ ' : ''}${Foxzen.escapeHtml(p.name)}${ownPill}</div>
-                  <div style="font-size:11.5px;color:#64748b">${Foxzen.escapeHtml(p.categoryShortLabel)} · ${p.isCustom ? 'Custom' : `ID #${p.id}`}</div>
+                  <div style="font-size:11.5px;color:#64748b">${Foxzen.escapeHtml(p.categoryShortLabel)} · ${p.isCustom ? 'Custom' : `ID #${p.id}`} · ${Number(p.soldCount || 0).toLocaleString()} sold</div>
                 </div>
               </div>
             </td>
@@ -177,11 +227,74 @@
       })
       .join('');
 
-    // Wire up row listeners
+    // Wire up row listeners + Drag & Drop reordering
+    let draggedPid = null;
+
     tbody.querySelectorAll('tr[data-pid]').forEach((tr) => {
       const pid = tr.dataset.pid;
+      const fidx = Number(tr.dataset.fidx);
       const prod = adminProducts.find((x) => String(x.id) === pid);
       if (!prod) return;
+
+      // Move Top / Up / Down quick buttons
+      tr.querySelector('.js-move-top')?.addEventListener('click', () => moveProductToTop(pid));
+      tr.querySelector('.js-move-up')?.addEventListener('click', () => {
+        if (fidx > 0) {
+          const prevProd = filtered[fidx - 1];
+          if (prevProd) moveProductInMaster(pid, prevProd.id, 'before');
+        }
+      });
+      tr.querySelector('.js-move-down')?.addEventListener('click', () => {
+        if (fidx < filtered.length - 1) {
+          const nextProd = filtered[fidx + 1];
+          if (nextProd) moveProductInMaster(pid, nextProd.id, 'after');
+        }
+      });
+
+      // Drag and drop events
+      tr.addEventListener('dragstart', (e) => {
+        if (['INPUT', 'BUTTON', 'SELECT', 'TEXTAREA'].includes(e.target?.tagName)) {
+          e.preventDefault();
+          return;
+        }
+        draggedPid = pid;
+        isDraggingRow = true;
+        tr.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', pid);
+      });
+
+      tr.addEventListener('dragend', () => {
+        isDraggingRow = false;
+        draggedPid = null;
+        tbody.querySelectorAll('tr').forEach((r) => {
+          r.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+        });
+      });
+
+      tr.addEventListener('dragover', (e) => {
+        if (!draggedPid || draggedPid === pid) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        const rect = tr.getBoundingClientRect();
+        const isAfter = e.clientY > rect.top + rect.height / 2;
+        tr.classList.toggle('drag-over-bottom', isAfter);
+        tr.classList.toggle('drag-over-top', !isAfter);
+      });
+
+      tr.addEventListener('dragleave', () => {
+        tr.classList.remove('drag-over-top', 'drag-over-bottom');
+      });
+
+      tr.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const srcId = draggedPid || e.dataTransfer.getData('text/plain');
+        const isAfter = tr.classList.contains('drag-over-bottom');
+        tr.classList.remove('drag-over-top', 'drag-over-bottom');
+        if (srcId && srcId !== pid) {
+          moveProductInMaster(srcId, pid, isAfter ? 'after' : 'before');
+        }
+      });
 
       const inrEl = tr.querySelector('.js-inr');
       const usdEl = tr.querySelector('.js-usd');
@@ -472,8 +585,8 @@
     if (adminAutoTimer) clearInterval(adminAutoTimer);
     adminAutoTimer = setInterval(async () => {
       if (document.hidden) return;
-      // Never interrupt if admin has unsaved price edits, is typing, or has a modal open
-      if (dirtyMap.size > 0) return;
+      // Never interrupt if admin has unsaved price edits, is dragging, typing, or has a modal open
+      if (dirtyMap.size > 0 || isDraggingRow) return;
       const modalOpen =
         document.getElementById('admProdModal')?.classList.contains('open') ||
         document.getElementById('admCustomModal')?.classList.contains('open') ||
@@ -608,6 +721,18 @@
       document.getElementById(id)?.addEventListener('change', renderOrders);
     });
     document.getElementById('admRefreshOrdersBtn')?.addEventListener('click', loadOrders);
+
+    // Auto-Sort by Demand (highest sold count + in-stock first)
+    document.getElementById('admSortDemandBtn')?.addEventListener('click', async () => {
+      const sorted = [...adminProducts].sort((a, b) => {
+        if (a.inStock !== b.inStock) return a.inStock ? -1 : 1;
+        return (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0);
+      });
+      await saveNewOrder(
+        sorted.map((p) => String(p.id)),
+        'Arranged all products by highest demand!'
+      );
+    });
 
     // Custom Own Product Modal
     document.getElementById('admAddProductBtn')?.addEventListener('click', () => {

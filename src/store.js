@@ -12,6 +12,7 @@ const CUSTOM_LOGOS_DIR = path.join(DATA_DIR, 'custom-logos');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const OVERRIDES_FILE = path.join(DATA_DIR, 'overrides.json');
 const CUSTOM_PRODUCTS_FILE = path.join(DATA_DIR, 'custom-products.json');
+const PRODUCT_ORDER_FILE = path.join(DATA_DIR, 'product-order.json');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const CATALOG_CACHE_FILE = path.join(DATA_DIR, 'catalog-cache.json');
 
@@ -77,6 +78,7 @@ function defaultSettings() {
 let settingsCache = null;
 let overridesCache = null;
 let customProductsCache = null;
+let productOrderCache = null;
 let ordersCache = null;
 
 function initStore() {
@@ -113,6 +115,12 @@ function initStore() {
   customProductsCache = readJson(CUSTOM_PRODUCTS_FILE, []);
   if (!fs.existsSync(CUSTOM_PRODUCTS_FILE)) {
     writeJsonAtomic(CUSTOM_PRODUCTS_FILE, customProductsCache);
+  }
+
+  productOrderCache = readJson(PRODUCT_ORDER_FILE, []);
+  if (!Array.isArray(productOrderCache)) productOrderCache = [];
+  if (!fs.existsSync(PRODUCT_ORDER_FILE)) {
+    writeJsonAtomic(PRODUCT_ORDER_FILE, productOrderCache);
   }
 }
 
@@ -616,6 +624,25 @@ function deleteCustomProduct(id) {
   return true;
 }
 
+function getProductOrder() {
+  if (!productOrderCache) initStore();
+  return productOrderCache;
+}
+
+function saveProductOrder(ids) {
+  const seen = new Set();
+  const clean = [];
+  for (const rawId of Array.isArray(ids) ? ids : []) {
+    const id = String(rawId || '').trim();
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    clean.push(id);
+  }
+  productOrderCache = clean;
+  writeJsonAtomic(PRODUCT_ORDER_FILE, productOrderCache);
+  return productOrderCache;
+}
+
 module.exports = {
   DATA_DIR,
   LOGOS_DIR,
@@ -632,6 +659,8 @@ module.exports = {
   updateCustomProduct,
   deleteCustomProduct,
   readCustomLogoBuffer,
+  getProductOrder,
+  saveProductOrder,
   getOrders,
   getOrderByCode,
   createOrder,

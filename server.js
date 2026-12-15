@@ -29,6 +29,7 @@ const {
   updateCustomProduct,
   deleteCustomProduct,
   readCustomLogoBuffer,
+  saveProductOrder,
   getOrders,
   getOrderByCode,
   createOrder,
@@ -373,6 +374,13 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
   }
   const updated = setProductOverride(id, req.body || {});
   res.json({ success: true, data: updated });
+});
+
+app.put('/api/admin/product-order', requireAdmin, (req, res) => {
+  const order = Array.isArray(req.body?.order) ? req.body.order : [];
+  saveProductOrder(order);
+  const catalog = getAdminCatalog();
+  res.json({ success: true, data: catalog });
 });
 
 app.put('/api/admin/products-bulk', requireAdmin, (req, res) => {

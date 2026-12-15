@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/shell.css?v=2" />
-  <link rel="stylesheet" href="/css/store.css?v=2" />
-  <link rel="stylesheet" href="/css/admin.css?v=2" />
+  <link rel="stylesheet" href="/css/shell.css?v=6" />
+  <link rel="stylesheet" href="/css/store.css?v=6" />
+  <link rel="stylesheet" href="/css/admin.css?v=6" />
 </head>
 <body class="admin-body">
   <div class="fx-top-accent"></div>
@@ -121,13 +121,20 @@
               <option value="custom">Custom Priced Only</option>
               <option value="auto">Auto Priced Only</option>
             </select>
-            <button type="button" id="admAddProductBtn" class="dv-btn-ink" style="height:40px;padding:0 18px;margin-left:auto">+ Add My Product</button>
+            <div style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap">
+              <button type="button" id="admSortDemandBtn" class="dv-btn-outline" style="height:40px;padding:0 14px;font-size:13px" title="Auto-arrange products with highest sales on top">⚡ Sort by Demand</button>
+              <button type="button" id="admAddProductBtn" class="dv-btn-ink" style="height:40px;padding:0 18px">+ Add My Product</button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#64748b;margin-bottom:10px">
+            Tip: Drag rows using <strong>⋮⋮</strong> or click <strong>⤒ / ↑ / ↓</strong> to arrange products by demand. This exact order shows live on your storefront.
           </div>
 
           <div class="adm-table-wrap">
             <table class="adm-table">
               <thead>
                 <tr>
+                  <th>Order</th>
                   <th>Product</th>
                   <th>Live Stock</th>
                   <th>Bot Cost</th>
@@ -438,7 +445,7 @@
 
   <div class="adm-toast" id="admToast"></div>
 
-  <script src="/js/common.js?v=5"></script>
-  <script src="/js/admin.js?v=5"></script>
+  <script src="/js/common.js?v=6"></script>
+  <script src="/js/admin.js?v=6"></script>
 </body>
 </html>
