@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/shell.css?v=6" />
-  <link rel="stylesheet" href="/css/store.css?v=6" />
-  <link rel="stylesheet" href="/css/admin.css?v=6" />
+  <link rel="stylesheet" href="/css/shell.css?v=7" />
+  <link rel="stylesheet" href="/css/store.css?v=7" />
+  <link rel="stylesheet" href="/css/admin.css?v=7" />
 </head>
 <body class="admin-body">
   <div class="fx-top-accent"></div>
@@ -49,6 +49,7 @@
           <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;background:#0f172a;color:#fff;padding:3px 9px;border-radius:99px">Admin</span>
           <div class="adm-tabs">
             <button type="button" class="adm-tab-btn active" data-tab="products">Products &amp; Prices</button>
+            <button type="button" class="adm-tab-btn" data-tab="add-product">+ Add Product</button>
             <button type="button" class="adm-tab-btn" data-tab="orders">Orders <span id="admPendingBadge"></span></button>
             <button type="button" class="adm-tab-btn" data-tab="settings">Settings</button>
           </div>
@@ -150,6 +151,240 @@
             </table>
           </div>
         </div>
+      </section>
+
+      <!-- TAB 1B: FULL-PAGE ADD / EDIT PRODUCT STUDIO -->
+      <section id="tab-add-product" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+          <div>
+            <h2 id="apHeading" style="margin:0;font-size:24px;font-weight:800;letter-spacing:-0.02em">Add New Product</h2>
+            <p style="margin:4px 0 0;font-size:13.5px;color:#64748b">Create and publish your own digital product with images, pricing, stock, features, setup steps, and terms.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="apResetFormBtn" class="dv-btn-outline" style="height:38px;padding:0 16px">+ New Blank Product</button>
+            <button type="button" id="apDeleteBtn" class="dv-btn-outline" style="display:none;height:38px;padding:0 16px;color:#b91c1c;border-color:#fecaca">Delete Product</button>
+          </div>
+        </div>
+
+        <form id="apForm">
+          <input type="hidden" id="apId" />
+          <div class="ap-layout">
+            <!-- Left Form Sections -->
+            <div>
+              <!-- Section 1: Basic Info -->
+              <div class="adm-card">
+                <div class="ap-sec-head">
+                  <span class="ap-sec-num">1</span>
+                  <h3 class="ap-sec-title">Basic Information &amp; Category</h3>
+                </div>
+                <div class="ap-grid-2">
+                  <div class="co-field">
+                    <label for="apName">Product Name *</label>
+                    <input id="apName" class="co-input" required placeholder="e.g. Canva Pro 1 Year Private" />
+                  </div>
+                  <div class="co-field">
+                    <label for="apSlug">Custom URL Slug (optional)</label>
+                    <input id="apSlug" class="co-input" placeholder="auto-generated-from-name" style="font-family:var(--font-mono);font-size:13px" />
+                  </div>
+                </div>
+                <div class="ap-grid-3">
+                  <div class="co-field">
+                    <label for="apCategory">Category</label>
+                    <select id="apCategory" class="co-input">
+                      <option value="ai">AI Tools</option>
+                      <option value="creative">Design &amp; Video</option>
+                      <option value="productivity">Productivity</option>
+                      <option value="streaming">Streaming</option>
+                      <option value="vpn">VPN &amp; Security</option>
+                    </select>
+                  </div>
+                  <div class="co-field">
+                    <label for="apDelivery">Delivery Type</label>
+                    <select id="apDelivery" class="co-input">
+                      <option value="auto">Instant Auto-Delivery</option>
+                      <option value="manual">Team / Manual Delivery</option>
+                    </select>
+                  </div>
+                  <div class="co-field">
+                    <label for="apWarranty">Warranty Label</label>
+                    <input id="apWarranty" class="co-input" placeholder="e.g. 1-year warranty" />
+                  </div>
+                </div>
+                <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+                  <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;cursor:pointer">
+                    <input id="apVisible" type="checkbox" checked /> Show on Storefront
+                  </label>
+                  <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;cursor:pointer">
+                    <input id="apFeatured" type="checkbox" checked /> Pin as Featured Product
+                  </label>
+                </div>
+              </div>
+
+              <!-- Section 2: Product Images -->
+              <div class="adm-card">
+                <div class="ap-sec-head">
+                  <span class="ap-sec-num">2</span>
+                  <h3 class="ap-sec-title">Product Images (Icon Logo &amp; Showcase Banner)</h3>
+                </div>
+                <div class="ap-grid-2">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:6px">Product Icon / Logo (shown on cards)</div>
+                    <div class="ap-upload-zone" id="apLogoDrop">
+                      <input id="apLogoFile" type="file" accept="image/*" />
+                      <div style="font-size:13px;font-weight:700;color:#0f172a">Click or Drop Logo Image</div>
+                      <div style="font-size:11.5px;color:#64748b;margin-top:3px">PNG, JPG, WEBP, SVG (max 5 MB)</div>
+                    </div>
+                    <div class="co-field" style="margin-top:10px;margin-bottom:0">
+                      <label for="apLogoUrl">Or Paste Logo URL</label>
+                      <input id="apLogoUrl" class="co-input" placeholder="https://..." />
+                    </div>
+                  </div>
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:6px">Product Showcase Banner (optional, 4:3)</div>
+                    <div class="ap-upload-zone" id="apBannerDrop">
+                      <input id="apBannerFile" type="file" accept="image/*" />
+                      <div style="font-size:13px;font-weight:700;color:#0f172a">Click or Drop Banner Image</div>
+                      <div style="font-size:11.5px;color:#64748b;margin-top:3px">Shown large on product detail page (leave blank for auto 3D card)</div>
+                    </div>
+                    <div class="co-field" style="margin-top:10px;margin-bottom:0">
+                      <label for="apBannerUrl">Or Paste Banner URL</label>
+                      <div style="display:flex;gap:6px">
+                        <input id="apBannerUrl" class="co-input" placeholder="https://..." />
+                        <button type="button" id="apClearBannerBtn" class="adm-btn-sm" style="height:42px;display:none">Clear</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 3: Pricing, Stock & Bulk Discounts -->
+              <div class="adm-card">
+                <div class="ap-sec-head">
+                  <span class="ap-sec-num">3</span>
+                  <h3 class="ap-sec-title">Pricing, Stock &amp; Bulk Discounts</h3>
+                </div>
+                <div class="ap-grid-3">
+                  <div class="co-field">
+                    <label for="apPriceInr">Selling Price ₹ (INR) *</label>
+                    <input id="apPriceInr" type="number" step="1" min="0" class="co-input" required placeholder="e.g. 299" />
+                  </div>
+                  <div class="co-field">
+                    <label for="apPriceUsd">Selling Price $ (USD)</label>
+                    <input id="apPriceUsd" type="number" step="0.01" min="0" class="co-input" placeholder="Auto from ₹" />
+                  </div>
+                  <div class="co-field">
+                    <label for="apStock">Available Stock *</label>
+                    <input id="apStock" type="number" step="1" min="0" class="co-input" required value="15" />
+                  </div>
+                </div>
+                <div class="ap-grid-3">
+                  <div class="co-field">
+                    <label for="apMinQty">Min Order Qty</label>
+                    <input id="apMinQty" type="number" step="1" min="1" class="co-input" value="1" />
+                  </div>
+                  <div class="co-field">
+                    <label for="apMaxQty">Max Order Qty</label>
+                    <input id="apMaxQty" type="number" step="1" min="1" class="co-input" value="100" />
+                  </div>
+                  <div class="co-field">
+                    <label for="apSoldCount">Displayed Sold Count</label>
+                    <input id="apSoldCount" type="number" step="1" min="0" class="co-input" value="0" />
+                  </div>
+                </div>
+
+                <div style="margin-top:8px;padding-top:12px;border-top:1px solid #f1f5f9">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                    <span style="font-size:13px;font-weight:700;color:#334155">Bulk Discount Tiers (optional)</span>
+                    <button type="button" id="apAddTierBtn" class="adm-btn-sm">+ Add Bulk Tier</button>
+                  </div>
+                  <div id="apTiersContainer"></div>
+                </div>
+              </div>
+
+              <!-- Section 4: Descriptions & Notice -->
+              <div class="adm-card">
+                <div class="ap-sec-head">
+                  <span class="ap-sec-num">4</span>
+                  <h3 class="ap-sec-title">Descriptions &amp; Highlight Notice</h3>
+                </div>
+                <div class="co-field">
+                  <label for="apShortDesc">Short Description (shown on Homepage product cards &amp; top of page)</label>
+                  <textarea id="apShortDesc" rows="2" class="co-textarea" placeholder="Full private access on your own email · Instant delivery · 100% Genuine"></textarea>
+                </div>
+                <div class="co-field">
+                  <label for="apOverview">About This Product (Full Overview)</label>
+                  <textarea id="apOverview" rows="4" class="co-textarea" placeholder="Describe everything the buyer gets with this plan..."></textarea>
+                </div>
+                <div class="co-field" style="margin-bottom:0">
+                  <label for="apNotes">Highlight Notice Banner (yellow callout box on product page)</label>
+                  <input id="apNotes" class="co-input" placeholder="e.g. Fast activation via WhatsApp +918081031163" />
+                </div>
+              </div>
+
+              <!-- Section 5: What's Included (Features) -->
+              <div class="adm-card">
+                <div class="ap-sec-head" style="justify-content:space-between">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <span class="ap-sec-num">5</span>
+                    <h3 class="ap-sec-title">What's Included (Feature Checkmarks)</h3>
+                  </div>
+                  <button type="button" id="apAddFeatureBtn" class="adm-btn-sm">+ Add Feature</button>
+                </div>
+                <div id="apFeaturesContainer"></div>
+              </div>
+
+              <!-- Section 6: How It Works (Setup Steps) -->
+              <div class="adm-card">
+                <div class="ap-sec-head" style="justify-content:space-between">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <span class="ap-sec-num">6</span>
+                    <h3 class="ap-sec-title">How It Works (Numbered Steps)</h3>
+                  </div>
+                  <button type="button" id="apAddStepBtn" class="adm-btn-sm">+ Add Step</button>
+                </div>
+                <div id="apStepsContainer"></div>
+              </div>
+
+              <!-- Section 7: Activation & Terms -->
+              <div class="adm-card">
+                <div class="ap-sec-head">
+                  <span class="ap-sec-num">7</span>
+                  <h3 class="ap-sec-title">Activation &amp; Terms</h3>
+                </div>
+                <div class="co-field" style="margin-bottom:0">
+                  <label for="apTerms">Activation instructions, account rules, or warranty terms</label>
+                  <textarea id="apTerms" rows="4" class="co-textarea" placeholder="Enter any activation steps, rules, or warranty notes..."></textarea>
+                </div>
+              </div>
+
+              <div id="apError" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:12px;background:#fef2f2;color:#b91c1c;font-size:13.5px;font-weight:600"></div>
+
+              <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                <button type="submit" id="apSubmitBtn" class="dv-btn-ink" style="height:48px;padding:0 32px;font-size:15px">Publish Product Live</button>
+                <a id="apViewLiveLink" href="/" target="_blank" class="dv-btn-outline" style="display:none;height:48px;padding:0 20px">View Live Page ↗</a>
+              </div>
+            </div>
+
+            <!-- Right Column: Live Card & Banner Preview + Own Products List -->
+            <aside class="ap-preview-sticky">
+              <div class="adm-card" style="margin-bottom:0">
+                <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;margin-bottom:12px">Live Storefront Card Preview</div>
+                <div id="apLiveCardPreview"></div>
+                <div id="apLiveBannerPreviewWrap" style="display:none;margin-top:14px">
+                  <div style="font-size:11.5px;font-weight:700;color:#64748b;margin-bottom:6px">Showcase Banner Preview</div>
+                  <img id="apLiveBannerImg" src="" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:1px solid #e2e8f0;display:block" />
+                </div>
+              </div>
+
+              <div class="adm-card" style="margin-bottom:0">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                  <div style="font-size:13.5px;font-weight:800;color:#0f172a">Your Added Products (<span id="apOwnCount">0</span>)</div>
+                </div>
+                <div id="apOwnProductsList"></div>
+              </div>
+            </aside>
+          </div>
+        </form>
       </section>
 
       <!-- TAB 2: ORDERS -->
@@ -445,7 +680,7 @@
 
   <div class="adm-toast" id="admToast"></div>
 
-  <script src="/js/common.js?v=6"></script>
-  <script src="/js/admin.js?v=6"></script>
+  <script src="/js/common.js?v=7"></script>
+  <script src="/js/admin.js?v=7"></script>
 </body>
 </html>

@@ -390,23 +390,31 @@ function loadCatalogCache() {
 
 // ---------- Custom Own Products ----------
 
-function saveCustomLogoDataUrl(id, dataUrl) {
+function saveCustomImageDataUrl(fileKey, dataUrl, routePrefix) {
   if (!dataUrl || typeof dataUrl !== 'string') return null;
   const match = dataUrl.match(/^data:(image\/(?:png|jpeg|jpg|webp|gif|svg\+xml));base64,(.+)$/i);
   if (!match) return null;
   const contentType = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
   const buffer = Buffer.from(match[2], 'base64');
-  if (buffer.length > 2 * 1024 * 1024) {
-    throw new Error('Logo image must be under 2 MB');
+  if (buffer.length > 5 * 1024 * 1024) {
+    throw new Error('Image must be under 5 MB');
   }
   ensureDirs();
-  const safeId = String(id).replace(/[^a-zA-Z0-9_-]/g, '');
-  fs.writeFileSync(path.join(CUSTOM_LOGOS_DIR, `${safeId}.bin`), buffer);
+  const safeKey = String(fileKey).replace(/[^a-zA-Z0-9_-]/g, '');
+  fs.writeFileSync(path.join(CUSTOM_LOGOS_DIR, `${safeKey}.bin`), buffer);
   fs.writeFileSync(
-    path.join(CUSTOM_LOGOS_DIR, `${safeId}.meta.json`),
+    path.join(CUSTOM_LOGOS_DIR, `${safeKey}.meta.json`),
     JSON.stringify({ contentType, updatedAt: Date.now() })
   );
-  return `/api/custom-logo/${safeId}?v=${Date.now()}`;
+  return `${routePrefix}/${safeKey}?v=${Date.now()}`;
+}
+
+function saveCustomLogoDataUrl(id, dataUrl) {
+  return saveCustomImageDataUrl(id, dataUrl, '/api/custom-logo');
+}
+
+function saveCustomBannerDataUrl(id, dataUrl) {
+  return saveCustomImageDataUrl(`${id}_banner`, dataUrl, '/api/custom-banner');
 }
 
 function readCustomLogoBuffer(id) {
@@ -424,6 +432,33 @@ function readCustomLogoBuffer(id) {
   } catch {
     return null;
   }
+}
+
+function normalizeBulkTiersInput(tiers, rate) {
+  if (!Array.isArray(tiers)) return [];
+  const r = Math.max(1, Number(rate) || 88);
+  return tiers
+    .map((t) => {
+      const minQty = Math.max(2, Math.floor(Number(t?.minQty) || 0));
+      if (!Number.isFinite(minQty) || minQty < 2) return null;
+      const maxQtyRaw = t?.maxQty !== '' && t?.maxQty !== null && t?.maxQty !== undefined ? Math.floor(Number(t.maxQty)) : null;
+      const maxQty = maxQtyRaw && Number.isFinite(maxQtyRaw) && maxQtyRaw >= minQty ? maxQtyRaw : null;
+      let priceInr = t?.priceInr !== '' && t?.priceInr !== null && t?.priceInr !== undefined ? Number(t.priceInr) : null;
+      let priceUsd = t?.priceUsd !== '' && t?.priceUsd !== null && t?.priceUsd !== undefined ? Number(t.priceUsd) : null;
+      if (priceInr !== null && !Number.isFinite(priceInr)) priceInr = null;
+      if (priceUsd !== null && !Number.isFinite(priceUsd)) priceUsd = null;
+      if (priceInr === null && priceUsd === null) return null;
+      if (priceInr !== null && priceUsd === null) priceUsd = Math.round((priceInr / r) * 100) / 100;
+      if (priceUsd !== null && priceInr === null) priceInr = Math.ceil(priceUsd * r);
+      return {
+        minQty,
+        maxQty,
+        priceInr: Math.round(priceInr * 100) / 100,
+        priceUsd: Math.round(priceUsd * 100) / 100
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.minQty - b.minQty);
 }
 
 function getCustomProducts() {
@@ -481,10 +516,21 @@ function createCustomProduct(data) {
     if (uploadedPath) logoSrc = uploadedPath;
   }
 
+  let bannerSrc = String(data.bannerUrl || '').trim() || null;
+  if (data.bannerDataUrl) {
+    const uploadedBanner = saveCustomBannerDataUrl(id, data.bannerDataUrl);
+    if (uploadedBanner) bannerSrc = uploadedBanner;
+  }
+
+  const customSlug = String(data.slug || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
   const now = new Date().toISOString();
   const item = {
     id,
-    slug: slugifyCustom(name, id),
+    slug: customSlug || slugifyCustom(name, id),
     name,
     category,
     delivery: data.delivery === 'manual' ? 'manual' : 'auto',
@@ -495,6 +541,7 @@ function createCustomProduct(data) {
     costUsd: Math.max(0, Number(data.costUsd) || 0),
     minQty: Math.max(1, Math.floor(Number(data.minQty) || 1)),
     maxQty: Math.max(1, Math.floor(Number(data.maxQty) || 100)),
+    bulkTiers: normalizeBulkTiersInput(data.bulkTiers, rate),
     warrantyLabel: String(data.warrantyLabel || '').trim() || null,
     shortDescription: String(data.shortDescription || '').trim(),
     overview: String(data.overview || '').trim(),
@@ -503,6 +550,7 @@ function createCustomProduct(data) {
     terms: String(data.terms || '').trim(),
     customNotes: String(data.customNotes || '').trim(),
     logoSrc,
+    bannerSrc,
     featured: Boolean(data.featured),
     hidden: Boolean(data.hidden),
     createdAt: now,
@@ -596,6 +644,24 @@ function updateCustomProduct(id, patch) {
   if (patch.customNotes !== undefined) {
     next.customNotes = String(patch.customNotes || '').trim();
   }
+  if (patch.minQty !== undefined && patch.minQty !== '') {
+    const mq = Math.floor(Number(patch.minQty));
+    if (Number.isFinite(mq) && mq >= 1) next.minQty = mq;
+  }
+  if (patch.maxQty !== undefined && patch.maxQty !== '') {
+    const mx = Math.floor(Number(patch.maxQty));
+    if (Number.isFinite(mx) && mx >= 1) next.maxQty = mx;
+  }
+  if (patch.bulkTiers !== undefined) {
+    next.bulkTiers = normalizeBulkTiersInput(patch.bulkTiers, rate);
+  }
+  if (patch.slug !== undefined && String(patch.slug).trim()) {
+    const cleanedSlug = String(patch.slug)
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (cleanedSlug) next.slug = cleanedSlug;
+  }
   if (patch.featured !== undefined) next.featured = Boolean(patch.featured);
   if (patch.hidden !== undefined) next.hidden = Boolean(patch.hidden);
 
@@ -605,6 +671,16 @@ function updateCustomProduct(id, patch) {
   if (patch.logoDataUrl) {
     const uploadedPath = saveCustomLogoDataUrl(cur.id, patch.logoDataUrl);
     if (uploadedPath) next.logoSrc = uploadedPath;
+  }
+  if (patch.removeBanner) {
+    next.bannerSrc = null;
+  }
+  if (patch.bannerUrl !== undefined && String(patch.bannerUrl).trim()) {
+    next.bannerSrc = String(patch.bannerUrl).trim();
+  }
+  if (patch.bannerDataUrl) {
+    const uploadedBanner = saveCustomBannerDataUrl(cur.id, patch.bannerDataUrl);
+    if (uploadedBanner) next.bannerSrc = uploadedBanner;
   }
 
   next.updatedAt = new Date().toISOString();

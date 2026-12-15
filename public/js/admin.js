@@ -364,7 +364,7 @@
         }
       };
 
-      editBtn.onclick = () => (prod.isCustom ? openCustomProductModal(prod) : openProductModal(prod));
+      editBtn.onclick = () => (prod.isCustom ? openCustomProductStudio(prod) : openProductModal(prod));
     });
   }
 
@@ -408,6 +408,273 @@
     document.getElementById('cpDeleteBtn').style.display = isEdit ? 'inline-flex' : 'none';
     document.getElementById('cpSubmitBtn').textContent = isEdit ? 'Update Product' : 'Create Product';
     document.getElementById('admCustomModal').classList.add('open');
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.adm-tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    ['products', 'add-product', 'orders', 'settings'].forEach((t) => {
+      const el = document.getElementById(`tab-${t}`);
+      if (el) el.style.display = t === tab ? 'block' : 'none';
+    });
+    if (tab === 'orders') loadOrders();
+    if (tab === 'add-product') {
+      renderOwnProductsSidebar();
+      renderLiveCardPreview();
+    }
+  }
+
+  // ---------- Full-Page Add / Edit Product Studio ----------
+  const AP_CAT_META = {
+    ai: { label: 'AI tools', color: '#7C3AED', soft: '#F5F3FF' },
+    creative: { label: 'Design & video', color: '#EC4899', soft: '#FDF2F8' },
+    productivity: { label: 'Productivity', color: '#0EA5E9', soft: '#F0F9FF' },
+    streaming: { label: 'Streaming', color: '#F97316', soft: '#FFF7ED' },
+    vpn: { label: 'VPN & security', color: '#10B981', soft: '#ECFDF5' }
+  };
+
+  let apLogoDataUrl = '';
+  let apBannerDataUrl = '';
+  let apRemoveBanner = false;
+  let apCurrentLogoSrc = '';
+  let apCurrentBannerSrc = '';
+
+  function addFeatureRow(value = '') {
+    const wrap = document.getElementById('apFeaturesContainer');
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'ap-dyn-row';
+    row.innerHTML = `
+      <span style="color:#10b981;font-weight:800">✓</span>
+      <input type="text" class="co-input js-ap-feature" placeholder="e.g. 100% Private Account · Full Warranty" value="${Foxzen.escapeHtml(value)}" />
+      <button type="button" class="adm-btn-sm js-del-row" title="Remove">×</button>
+    `;
+    row.querySelector('.js-del-row').onclick = () => row.remove();
+    wrap.appendChild(row);
+  }
+
+  function addStepRow(value = '') {
+    const wrap = document.getElementById('apStepsContainer');
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'ap-dyn-row';
+    const num = wrap.children.length + 1;
+    row.innerHTML = `
+      <span class="ap-sec-num js-step-badge" style="border-radius:99px">${num}</span>
+      <input type="text" class="co-input js-ap-step" placeholder="e.g. Pay via UPI QR or Binance Pay" value="${Foxzen.escapeHtml(value)}" />
+      <button type="button" class="adm-btn-sm js-del-row" title="Remove">×</button>
+    `;
+    row.querySelector('.js-del-row').onclick = () => {
+      row.remove();
+      wrap.querySelectorAll('.js-step-badge').forEach((b, i) => (b.textContent = String(i + 1)));
+    };
+    wrap.appendChild(row);
+  }
+
+  function addTierRow(tier = {}) {
+    const wrap = document.getElementById('apTiersContainer');
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'ap-tier-row';
+    row.innerHTML = `
+      <input type="number" min="2" step="1" class="co-input js-tier-min" placeholder="Min Qty (e.g. 5)" value="${tier.minQty ?? ''}" />
+      <input type="number" min="2" step="1" class="co-input js-tier-max" placeholder="Max Qty (optional)" value="${tier.maxQty ?? ''}" />
+      <input type="number" min="0" step="1" class="co-input js-tier-inr" placeholder="₹ / unit" value="${tier.priceInr ?? ''}" />
+      <input type="number" min="0" step="0.01" class="co-input js-tier-usd" placeholder="$ / unit (opt)" value="${tier.priceUsd ?? ''}" />
+      <button type="button" class="adm-btn-sm js-del-row" title="Remove">×</button>
+    `;
+    row.querySelector('.js-del-row').onclick = () => row.remove();
+    wrap.appendChild(row);
+  }
+
+  function resetAddProductForm(prod = null) {
+    const isEdit = Boolean(prod);
+    apLogoDataUrl = '';
+    apBannerDataUrl = '';
+    apRemoveBanner = false;
+    apCurrentLogoSrc = isEdit ? prod.logoSrc || '' : '';
+    apCurrentBannerSrc = isEdit ? prod.bannerSrc || '' : '';
+
+    document.getElementById('apId').value = isEdit ? prod.id : '';
+    document.getElementById('apHeading').textContent = isEdit
+      ? `Edit Product: ${prod.name}`
+      : 'Add New Product';
+    document.getElementById('apName').value = isEdit ? prod.name : '';
+    document.getElementById('apSlug').value = isEdit ? prod.slug || '' : '';
+    document.getElementById('apCategory').value = isEdit ? prod.category || 'ai' : 'ai';
+    document.getElementById('apDelivery').value = isEdit ? prod.delivery || 'auto' : 'auto';
+    document.getElementById('apWarranty').value = isEdit ? prod.warrantyLabel || '' : '';
+    document.getElementById('apVisible').checked = isEdit ? !prod.hidden : true;
+    document.getElementById('apFeatured').checked = isEdit ? Boolean(prod.featured) : true;
+
+    document.getElementById('apLogoFile').value = '';
+    document.getElementById('apLogoUrl').value =
+      isEdit && prod.logoSrc && !prod.logoSrc.startsWith('/api/custom-logo/') ? prod.logoSrc : '';
+    document.getElementById('apBannerFile').value = '';
+    document.getElementById('apBannerUrl').value =
+      isEdit && prod.bannerSrc && !prod.bannerSrc.startsWith('/api/custom-banner/') ? prod.bannerSrc : '';
+    document.getElementById('apClearBannerBtn').style.display = apCurrentBannerSrc ? 'inline-flex' : 'none';
+
+    document.getElementById('apPriceInr').value = isEdit ? prod.priceInr : '';
+    document.getElementById('apPriceUsd').value = isEdit ? prod.priceUsd : '';
+    document.getElementById('apStock').value = isEdit ? prod.stock : 15;
+    document.getElementById('apMinQty').value = isEdit ? prod.minQty || 1 : 1;
+    document.getElementById('apMaxQty').value = isEdit ? prod.maxQty || 100 : 100;
+    document.getElementById('apSoldCount').value = isEdit ? prod.soldCount || 0 : 0;
+
+    document.getElementById('apShortDesc').value = isEdit ? prod.shortDescription || '' : '';
+    document.getElementById('apOverview').value = isEdit ? prod.overview || '' : '';
+    document.getElementById('apNotes').value = isEdit ? prod.customNotes || '' : '';
+    document.getElementById('apTerms').value = isEdit ? prod.terms || '' : '';
+
+    // Dynamic Features
+    const fWrap = document.getElementById('apFeaturesContainer');
+    fWrap.innerHTML = '';
+    const feats = isEdit && Array.isArray(prod.features) && prod.features.length ? prod.features : ['', '', ''];
+    feats.forEach((f) => addFeatureRow(f));
+
+    // Dynamic Steps
+    const sWrap = document.getElementById('apStepsContainer');
+    sWrap.innerHTML = '';
+    const steps =
+      isEdit && prod.setupGuide
+        ? prod.setupGuide
+            .split(/\r?\n/)
+            .map((l) => l.replace(/^\d+[\.)]\s*/, '').trim())
+            .filter(Boolean)
+        : [
+            'Choose quantity and complete checkout using UPI QR or Binance Pay.',
+            'Receive your account credentials or instant activation in My Orders & WhatsApp.'
+          ];
+    steps.forEach((st) => addStepRow(st));
+
+    // Dynamic Bulk Tiers
+    const tWrap = document.getElementById('apTiersContainer');
+    tWrap.innerHTML = '';
+    if (isEdit && Array.isArray(prod.bulkTiers)) {
+      prod.bulkTiers.forEach((t) => addTierRow(t));
+    }
+
+    document.getElementById('apError').style.display = 'none';
+    document.getElementById('apDeleteBtn').style.display = isEdit ? 'inline-flex' : 'none';
+    document.getElementById('apSubmitBtn').textContent = isEdit ? 'Update Product Live' : 'Publish Product Live';
+    const liveLink = document.getElementById('apViewLiveLink');
+    if (liveLink) {
+      liveLink.style.display = isEdit && prod.url ? 'inline-flex' : 'none';
+      if (isEdit && prod.url) liveLink.href = prod.url;
+    }
+
+    renderLiveCardPreview();
+  }
+
+  function renderLiveCardPreview() {
+    const mount = document.getElementById('apLiveCardPreview');
+    if (!mount) return;
+    const name = document.getElementById('apName')?.value?.trim() || 'Your Product Name';
+    const cat = document.getElementById('apCategory')?.value || 'ai';
+    const meta = AP_CAT_META[cat] || AP_CAT_META.ai;
+    const delivery = document.getElementById('apDelivery')?.value || 'auto';
+    const stock = Math.max(0, Number(document.getElementById('apStock')?.value) || 0);
+    const sold = Math.max(0, Number(document.getElementById('apSoldCount')?.value) || 0);
+    const priceInr = Number(document.getElementById('apPriceInr')?.value) || 0;
+    const desc =
+      document.getElementById('apShortDesc')?.value?.trim() ||
+      'Short product summary will appear right here on your storefront card.';
+
+    const logoPreview =
+      apLogoDataUrl ||
+      document.getElementById('apLogoUrl')?.value?.trim() ||
+      apCurrentLogoSrc ||
+      '/favicon.svg';
+
+    const bannerPreview = apRemoveBanner
+      ? ''
+      : apBannerDataUrl || document.getElementById('apBannerUrl')?.value?.trim() || apCurrentBannerSrc;
+
+    const bWrap = document.getElementById('apLiveBannerPreviewWrap');
+    const bImg = document.getElementById('apLiveBannerImg');
+    if (bWrap && bImg) {
+      if (bannerPreview) {
+        bImg.src = bannerPreview;
+        bWrap.style.display = 'block';
+      } else {
+        bWrap.style.display = 'none';
+      }
+    }
+
+    let stockBadge = `<span class="mc-stock-badge mc-stock-in"><span class="mc-stock-dot"></span>In stock</span>`;
+    if (stock === 0) {
+      stockBadge = `<span class="mc-stock-badge mc-stock-out"><span class="mc-stock-dot"></span>Sold out</span>`;
+    } else if (stock <= 5) {
+      stockBadge = `<span class="mc-stock-badge mc-stock-low"><span class="mc-stock-dot"></span>Only ${stock} left</span>`;
+    }
+
+    mount.innerHTML = `
+      <article class="mc-card" style="pointer-events:none">
+        <div class="mc-card-top">
+          <div class="mc-card-logo" style="background:${meta.soft}">
+            <img src="${Foxzen.escapeHtml(logoPreview)}" alt="" />
+          </div>
+          ${stockBadge}
+        </div>
+        <div class="mc-card-cat" style="color:${meta.color}">${Foxzen.escapeHtml(meta.label)}</div>
+        <h3 class="mc-card-title" style="min-height:auto">${Foxzen.escapeHtml(name)}</h3>
+        <p class="mc-card-desc">${Foxzen.escapeHtml(desc)}</p>
+        <div class="mc-card-meta">
+          <span>⚡ ${delivery === 'auto' ? 'Instant delivery' : 'Team delivery'}</span>
+          <span>🛍 ${Foxzen.escapeHtml(Foxzen.formatSold(sold))}</span>
+        </div>
+        <div class="mc-card-foot">
+          <div class="mc-card-price">₹${Math.round(priceInr).toLocaleString('en-IN')}</div>
+          <span class="mc-buy-btn ${stock === 0 ? 'disabled' : ''}">${stock === 0 ? 'Sold out' : 'Buy'}</span>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderOwnProductsSidebar() {
+    const listEl = document.getElementById('apOwnProductsList');
+    const countEl = document.getElementById('apOwnCount');
+    if (!listEl) return;
+    const own = adminProducts.filter((p) => p.isCustom);
+    if (countEl) countEl.textContent = String(own.length);
+
+    if (!own.length) {
+      listEl.innerHTML = `<div style="font-size:13px;color:#64748b;text-align:center;padding:18px 8px">No custom products added yet. Fill the form on the left and click <strong>Publish Product Live</strong>!</div>`;
+      return;
+    }
+
+    listEl.innerHTML = own
+      .map(
+        (p) => `
+        <div class="ap-own-item">
+          <img src="${Foxzen.escapeHtml(p.logoSrc || '/favicon.svg')}" alt="" />
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${Foxzen.escapeHtml(p.name)}</div>
+            <div style="font-size:11.5px;color:#64748b;font-family:var(--font-mono)">₹${Math.round(p.priceInr)} · ${p.stock} stock</div>
+          </div>
+          <button type="button" class="adm-btn-sm js-ap-edit-own" data-id="${Foxzen.escapeHtml(p.id)}">Edit</button>
+        </div>
+      `
+      )
+      .join('');
+
+    listEl.querySelectorAll('.js-ap-edit-own').forEach((btn) => {
+      btn.onclick = () => {
+        const found = adminProducts.find((x) => String(x.id) === btn.dataset.id);
+        if (found) {
+          resetAddProductForm(found);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      };
+    });
+  }
+
+  function openCustomProductStudio(prod = null) {
+    resetAddProductForm(prod);
+    switchTab('add-product');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function openProductModal(prod) {
@@ -562,6 +829,7 @@
     populateSettingsForms();
     renderProductKpis();
     renderProductsTable();
+    renderOwnProductsSidebar();
   }
 
   async function loadOrders() {
@@ -593,7 +861,7 @@
         document.getElementById('admOrderModal')?.classList.contains('open');
       if (modalOpen) return;
       const activeTab = document.querySelector('.adm-tab-btn.active')?.dataset.tab;
-      if (activeTab === 'settings') return;
+      if (activeTab === 'settings' || activeTab === 'add-product') return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
       try {
         await loadCatalog();
@@ -639,13 +907,10 @@
     // Tabs
     document.querySelectorAll('.adm-tab-btn').forEach((btn) => {
       btn.onclick = () => {
-        document.querySelectorAll('.adm-tab-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const tab = btn.dataset.tab;
-        ['products', 'orders', 'settings'].forEach((t) => {
-          document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
-        });
-        if (tab === 'orders') loadOrders();
+        if (btn.dataset.tab === 'add-product' && !document.getElementById('apFeaturesContainer')?.children.length) {
+          resetAddProductForm(null);
+        }
+        switchTab(btn.dataset.tab);
       };
     });
 
@@ -734,59 +999,151 @@
       );
     });
 
-    // Custom Own Product Modal
+    // Full-Page Add Product Studio Events
     document.getElementById('admAddProductBtn')?.addEventListener('click', () => {
-      openCustomProductModal(null);
+      openCustomProductStudio(null);
     });
-    document.getElementById('admCustomModalClose')?.addEventListener('click', () => {
-      document.getElementById('admCustomModal').classList.remove('open');
+    document.getElementById('apResetFormBtn')?.addEventListener('click', () => {
+      resetAddProductForm(null);
+      showToast('Ready for a new product');
     });
-    document.getElementById('cpLogoFile')?.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (file.size > 2 * 1024 * 1024) {
-        showToast('Logo image must be under 2 MB', true);
-        e.target.value = '';
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        pendingLogoDataUrl = String(reader.result || '');
-        const prevImg = document.getElementById('cpLogoPreview');
-        const prevWrap = document.getElementById('cpLogoPreviewWrap');
-        if (prevImg && prevWrap) {
-          prevImg.src = pendingLogoDataUrl;
-          prevWrap.style.display = 'flex';
+    document.getElementById('apAddFeatureBtn')?.addEventListener('click', () => addFeatureRow(''));
+    document.getElementById('apAddStepBtn')?.addEventListener('click', () => addStepRow(''));
+    document.getElementById('apAddTierBtn')?.addEventListener('click', () => addTierRow({}));
+
+    function bindImageUpload(inputId, dropId, onLoadDataUrl) {
+      const input = document.getElementById(inputId);
+      const zone = document.getElementById(dropId);
+      function handleFile(file) {
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+          showToast('Image must be under 5 MB', true);
+          return;
         }
-      };
-      reader.readAsDataURL(file);
+        const reader = new FileReader();
+        reader.onload = () => {
+          onLoadDataUrl(String(reader.result || ''));
+          renderLiveCardPreview();
+        };
+        reader.readAsDataURL(file);
+      }
+      input?.addEventListener('change', (e) => handleFile(e.target.files?.[0]));
+      zone?.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zone.classList.add('dragover');
+      });
+      zone?.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+      zone?.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        handleFile(e.dataTransfer?.files?.[0]);
+      });
+    }
+
+    bindImageUpload('apLogoFile', 'apLogoDrop', (dataUrl) => {
+      apLogoDataUrl = dataUrl;
+      showToast('Logo image loaded!');
     });
-    document.getElementById('admCustomModalForm')?.addEventListener('submit', async (e) => {
+
+    bindImageUpload('apBannerFile', 'apBannerDrop', (dataUrl) => {
+      apBannerDataUrl = dataUrl;
+      apRemoveBanner = false;
+      const clearBtn = document.getElementById('apClearBannerBtn');
+      if (clearBtn) clearBtn.style.display = 'inline-flex';
+      showToast('Showcase banner loaded!');
+    });
+
+    document.getElementById('apClearBannerBtn')?.addEventListener('click', () => {
+      apBannerDataUrl = '';
+      apCurrentBannerSrc = '';
+      apRemoveBanner = true;
+      document.getElementById('apBannerUrl').value = '';
+      document.getElementById('apBannerFile').value = '';
+      document.getElementById('apClearBannerBtn').style.display = 'none';
+      renderLiveCardPreview();
+    });
+
+    [
+      'apName',
+      'apCategory',
+      'apDelivery',
+      'apPriceInr',
+      'apPriceUsd',
+      'apStock',
+      'apSoldCount',
+      'apShortDesc',
+      'apLogoUrl',
+      'apBannerUrl'
+    ].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', () => {
+        if (id === 'apBannerUrl' && document.getElementById(id).value.trim()) {
+          apRemoveBanner = false;
+          document.getElementById('apClearBannerBtn').style.display = 'inline-flex';
+        }
+        renderLiveCardPreview();
+      });
+      document.getElementById(id)?.addEventListener('change', renderLiveCardPreview);
+    });
+
+    document.getElementById('apForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const errBox = document.getElementById('cpError');
+      const errBox = document.getElementById('apError');
       errBox.style.display = 'none';
-      const id = document.getElementById('cpId').value.trim();
+
+      const id = document.getElementById('apId').value.trim();
+      const features = Array.from(document.querySelectorAll('#apFeaturesContainer .js-ap-feature'))
+        .map((el) => el.value.trim())
+        .filter(Boolean);
+      const steps = Array.from(document.querySelectorAll('#apStepsContainer .js-ap-step'))
+        .map((el, i) => {
+          const val = el.value.trim();
+          return val ? `${i + 1}. ${val}` : '';
+        })
+        .filter(Boolean)
+        .join('\n');
+      const bulkTiers = Array.from(document.querySelectorAll('#apTiersContainer .ap-tier-row'))
+        .map((row) => ({
+          minQty: row.querySelector('.js-tier-min')?.value,
+          maxQty: row.querySelector('.js-tier-max')?.value,
+          priceInr: row.querySelector('.js-tier-inr')?.value,
+          priceUsd: row.querySelector('.js-tier-usd')?.value
+        }))
+        .filter((t) => t.minQty && (t.priceInr || t.priceUsd));
+
       const payload = {
-        name: document.getElementById('cpName').value.trim(),
-        priceInr: document.getElementById('cpPriceInr').value.trim(),
-        priceUsd: document.getElementById('cpPriceUsd').value.trim(),
-        stock: Number(document.getElementById('cpStock').value) || 0,
-        category: document.getElementById('cpCategory').value,
-        delivery: document.getElementById('cpDelivery').value,
-        warrantyLabel: document.getElementById('cpWarranty').value.trim(),
-        logoUrl: document.getElementById('cpLogoUrl').value.trim(),
-        logoDataUrl: pendingLogoDataUrl || undefined,
-        shortDescription: document.getElementById('cpShortDesc').value.trim(),
-        overview: document.getElementById('cpOverview').value.trim(),
-        features: document.getElementById('cpFeatures').value,
-        setupGuide: document.getElementById('cpSetup').value.trim(),
-        terms: document.getElementById('cpTerms').value.trim(),
-        customNotes: document.getElementById('cpNotes').value.trim(),
-        featured: document.getElementById('cpFeatured').checked,
-        hidden: !document.getElementById('cpVisible').checked
+        name: document.getElementById('apName').value.trim(),
+        slug: document.getElementById('apSlug').value.trim(),
+        category: document.getElementById('apCategory').value,
+        delivery: document.getElementById('apDelivery').value,
+        warrantyLabel: document.getElementById('apWarranty').value.trim(),
+        hidden: !document.getElementById('apVisible').checked,
+        featured: document.getElementById('apFeatured').checked,
+        logoUrl: document.getElementById('apLogoUrl').value.trim(),
+        logoDataUrl: apLogoDataUrl || undefined,
+        bannerUrl: document.getElementById('apBannerUrl').value.trim(),
+        bannerDataUrl: apBannerDataUrl || undefined,
+        removeBanner: apRemoveBanner,
+        priceInr: document.getElementById('apPriceInr').value.trim(),
+        priceUsd: document.getElementById('apPriceUsd').value.trim(),
+        stock: Number(document.getElementById('apStock').value) || 0,
+        minQty: Number(document.getElementById('apMinQty').value) || 1,
+        maxQty: Number(document.getElementById('apMaxQty').value) || 100,
+        soldCount: Number(document.getElementById('apSoldCount').value) || 0,
+        bulkTiers,
+        shortDescription: document.getElementById('apShortDesc').value.trim(),
+        overview: document.getElementById('apOverview').value.trim(),
+        customNotes: document.getElementById('apNotes').value.trim(),
+        features,
+        setupGuide: steps,
+        terms: document.getElementById('apTerms').value.trim()
       };
+
+      const btn = document.getElementById('apSubmitBtn');
+      btn.disabled = true;
       try {
-        const url = id ? `/api/admin/custom-products/${encodeURIComponent(id)}` : '/api/admin/custom-products';
+        const url = id
+          ? `/api/admin/custom-products/${encodeURIComponent(id)}`
+          : '/api/admin/custom-products';
         const res = await fetch(url, {
           method: id ? 'PUT' : 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -794,16 +1151,20 @@
         });
         const json = await res.json();
         if (!json.success) throw new Error(json.error || 'Failed to save product');
-        document.getElementById('admCustomModal').classList.remove('open');
         await loadCatalog();
-        showToast(id ? 'Your product updated!' : 'New product added to Foxzen Digital!');
+        const saved = adminProducts.find((p) => String(p.id) === String(json.data.id));
+        resetAddProductForm(saved || null);
+        showToast(id ? 'Product updated live!' : 'Product published live on Foxzen Digital!');
       } catch (err) {
         errBox.textContent = err.message;
         errBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
       }
     });
-    document.getElementById('cpDeleteBtn')?.addEventListener('click', async () => {
-      const id = document.getElementById('cpId').value.trim();
+
+    document.getElementById('apDeleteBtn')?.addEventListener('click', async () => {
+      const id = document.getElementById('apId').value.trim();
       if (!id) return;
       if (!window.confirm('Delete this product permanently?')) return;
       const res = await fetch(`/api/admin/custom-products/${encodeURIComponent(id)}`, {
@@ -813,10 +1174,15 @@
       if (json.success) {
         dirtyMap.delete(id);
         updateStickyBar();
-        document.getElementById('admCustomModal').classList.remove('open');
         await loadCatalog();
-        showToast('Custom product deleted');
+        resetAddProductForm(null);
+        showToast('Product deleted');
       }
+    });
+
+    // Legacy Modal Close fallback
+    document.getElementById('admCustomModalClose')?.addEventListener('click', () => {
+      document.getElementById('admCustomModal').classList.remove('open');
     });
 
     // Product Modal

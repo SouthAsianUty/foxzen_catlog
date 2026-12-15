@@ -403,10 +403,11 @@ function transformCustomProduct(item, settings, includeAdminFields = false) {
     flashEndsAt: null,
     emoji: '✨',
     logoSrc: item.logoSrc || `/api/custom-logo/${item.id}`,
+    bannerSrc: item.bannerSrc || null,
     featured: Boolean(item.featured),
     priceInr,
     priceUsd,
-    bulkTiers: [],
+    bulkTiers: Array.isArray(item.bulkTiers) ? item.bulkTiers : [],
     liveSynced: false,
     isCustom: true
   };

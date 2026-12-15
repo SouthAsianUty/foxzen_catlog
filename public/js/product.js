@@ -74,35 +74,50 @@
       </nav>
 
       <section class="pd-hero">
-        <!-- Left 3D Visual Showcase Card -->
-        <div class="pd-visual-card">
-          <div class="pd-visual-ring"></div>
-          <div class="pd-visual-watermark">
-            ${Foxzen.getLogoSvg(20)}
-            <span>${Foxzen.escapeHtml(brand.toUpperCase())}</span>
-          </div>
-
-          <div class="pd-visual-content">
-            <div>
-              <div class="pd-premium-pill">● PREMIUM ACCESS</div>
-              <div class="pd-visual-name">${Foxzen.escapeHtml(visual.main)}</div>
-              <div class="pd-visual-accent">${Foxzen.escapeHtml(visual.sub)}</div>
-              <div class="pd-visual-price">from <strong>${Foxzen.escapeHtml(Foxzen.formatPrice(p))}</strong></div>
-            </div>
-            <div class="pd-pedestal-wrap">
-              <div class="pd-floating-tile">
-                <img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="${Foxzen.escapeHtml(p.name)}" />
+        <!-- Left 3D Visual Showcase Card (or Custom Uploaded Banner Image) -->
+        ${
+          p.bannerSrc
+            ? `
+            <div class="pd-visual-card" style="padding:0;background:#ffffff;display:flex;align-items:center;justify-content:center;position:relative">
+              <img src="${Foxzen.escapeHtml(p.bannerSrc)}" alt="${Foxzen.escapeHtml(p.name)}" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:23px" />
+              <div class="pd-visual-pills" style="position:absolute;left:18px;bottom:18px;right:18px">
+                <span class="pd-visual-pill">⚡ ${p.delivery === 'auto' ? 'Instant delivery' : 'Team fulfillment'}</span>
+                <span class="pd-visual-pill">✓ Verified stock</span>
+                ${p.warrantyLabel ? `<span class="pd-visual-pill">🛡 ${Foxzen.escapeHtml(p.warrantyLabel)}</span>` : ''}
               </div>
-              <div class="pd-pedestal"></div>
             </div>
-          </div>
+          `
+            : `
+            <div class="pd-visual-card">
+              <div class="pd-visual-ring"></div>
+              <div class="pd-visual-watermark">
+                ${Foxzen.getLogoSvg(20)}
+                <span>${Foxzen.escapeHtml(brand.toUpperCase())}</span>
+              </div>
 
-          <div class="pd-visual-pills">
-            <span class="pd-visual-pill">⚡ ${p.delivery === 'auto' ? 'Instant delivery' : 'Team fulfillment'}</span>
-            <span class="pd-visual-pill">✓ Verified live stock</span>
-            ${p.warrantyLabel ? `<span class="pd-visual-pill">🛡 ${Foxzen.escapeHtml(p.warrantyLabel)}</span>` : ''}
-          </div>
-        </div>
+              <div class="pd-visual-content">
+                <div>
+                  <div class="pd-premium-pill">● PREMIUM ACCESS</div>
+                  <div class="pd-visual-name">${Foxzen.escapeHtml(visual.main)}</div>
+                  <div class="pd-visual-accent">${Foxzen.escapeHtml(visual.sub)}</div>
+                  <div class="pd-visual-price">from <strong>${Foxzen.escapeHtml(Foxzen.formatPrice(p))}</strong></div>
+                </div>
+                <div class="pd-pedestal-wrap">
+                  <div class="pd-floating-tile">
+                    <img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="${Foxzen.escapeHtml(p.name)}" />
+                  </div>
+                  <div class="pd-pedestal"></div>
+                </div>
+              </div>
+
+              <div class="pd-visual-pills">
+                <span class="pd-visual-pill">⚡ ${p.delivery === 'auto' ? 'Instant delivery' : 'Team fulfillment'}</span>
+                <span class="pd-visual-pill">✓ Verified live stock</span>
+                ${p.warrantyLabel ? `<span class="pd-visual-pill">🛡 ${Foxzen.escapeHtml(p.warrantyLabel)}</span>` : ''}
+              </div>
+            </div>
+          `
+        }
 
         <!-- Right Purchase Panel -->
         <div>

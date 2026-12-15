@@ -66,7 +66,7 @@ function isHttpsReq(req) {
   return Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https');
 }
 
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '12mb' }));
 app.use(
   express.static(PUBLIC_DIR, {
     extensions: ['html'],
@@ -135,6 +135,14 @@ app.get('/api/products/:slugOrId', (req, res) => {
       syncedAt: catalog.syncedAt
     }
   });
+});
+
+app.get('/api/custom-banner/:id', (req, res) => {
+  const img = readCustomLogoBuffer(req.params.id);
+  if (!img) return res.status(404).end();
+  res.setHeader('Content-Type', img.contentType);
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.send(img.buffer);
 });
 
 app.get('/api/custom-logo/:id', (req, res) => {
