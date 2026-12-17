@@ -4,6 +4,7 @@
   let adminOrders = [];
   let orderSummary = {};
   const dirtyMap = new Map(); // productId -> { customPriceInr, customPriceUsd, hidden }
+  const pendingPosMap = new Map(); // productId -> desired 1-based position number
   let isDraggingRow = false;
 
   async function saveNewOrder(newIdList, successMsg = 'Product order saved!') {
@@ -15,12 +16,40 @@
       });
       const json = await res.json();
       if (!json.success) throw new Error(json.error || 'Could not save order');
+      pendingPosMap.clear();
       adminProducts = json.data.products || adminProducts;
+      updateStickyBar();
       renderProductsTable();
       showToast(successMsg);
     } catch (err) {
       showToast(err.message, true);
     }
+  }
+
+  async function applyBatchPositions() {
+    if (pendingPosMap.size === 0) return;
+    const allIds = adminProducts.map((p) => String(p.id));
+    const idxById = new Map(allIds.map((id, i) => [id, i]));
+
+    const unedited = allIds.filter((id) => !pendingPosMap.has(id));
+    const edited = Array.from(pendingPosMap.entries())
+      .map(([id, pos]) => ({
+        id: String(id),
+        pos: Math.max(1, Math.min(allIds.length, Math.floor(Number(pos) || 1))),
+        origIdx: idxById.get(String(id)) ?? 9999
+      }))
+      .sort((a, b) => (a.pos !== b.pos ? a.pos - b.pos : a.origIdx - b.origIdx));
+
+    const result = [...unedited];
+    for (const item of edited) {
+      const insertAt = Math.max(0, Math.min(result.length, item.pos - 1));
+      result.splice(insertAt, 0, item.id);
+    }
+    const count = edited.length;
+    await saveNewOrder(
+      result,
+      `Arranged ${count} product${count === 1 ? '' : 's'} into exact positions!`
+    );
   }
 
   function moveProductInMaster(sourceId, targetId, position = 'before') {
@@ -80,10 +109,32 @@
   function updateStickyBar() {
     const bar = document.getElementById('admStickySave');
     const lbl = document.getElementById('admDirtyCount');
-    if (!bar || !lbl) return;
-    const n = dirtyMap.size;
-    lbl.textContent = `${n} unsaved change${n === 1 ? '' : 's'}`;
-    bar.classList.toggle('show', n > 0);
+    const savePricesBtn = document.getElementById('admSaveAllBtn');
+    const saveOrderStickyBtn = document.getElementById('admSaveOrderStickyBtn');
+    const saveOrderTopBtn = document.getElementById('admSaveOrderTopBtn');
+    const topCount = document.getElementById('admPosDirtyTopCount');
+
+    const priceCount = dirtyMap.size;
+    const posCount = pendingPosMap.size;
+    const total = priceCount + posCount;
+
+    if (saveOrderTopBtn) saveOrderTopBtn.style.display = posCount > 0 ? 'inline-flex' : 'none';
+    if (topCount) topCount.textContent = String(posCount);
+    if (saveOrderStickyBtn) {
+      saveOrderStickyBtn.style.display = posCount > 0 ? 'inline-flex' : 'none';
+      saveOrderStickyBtn.textContent = `Save Order (${posCount})`;
+    }
+    if (savePricesBtn) {
+      savePricesBtn.style.display = priceCount > 0 ? 'inline-flex' : 'none';
+      savePricesBtn.textContent = `Save Prices (${priceCount})`;
+    }
+    if (lbl) {
+      const parts = [];
+      if (posCount > 0) parts.push(`${posCount} position${posCount === 1 ? '' : 's'}`);
+      if (priceCount > 0) parts.push(`${priceCount} price${priceCount === 1 ? '' : 's'}`);
+      lbl.textContent = parts.length ? `Unsaved: ${parts.join(' & ')}` : '0 unsaved changes';
+    }
+    if (bar) bar.classList.toggle('show', total > 0);
   }
 
   function calcLivePreview(p, inrStr, usdStr) {
@@ -158,6 +209,8 @@
     tbody.innerHTML = filtered
       .map((p, idx) => {
         const dirty = dirtyMap.get(String(p.id));
+        const pendingPos = pendingPosMap.get(String(p.id));
+        const shownPos = pendingPos !== undefined ? pendingPos : p.sortPosition || idx + 1;
         const inrVal = dirty !== undefined ? dirty.customPriceInr : p.customPriceInr ?? '';
         const usdVal = dirty !== undefined ? dirty.customPriceUsd : p.customPriceUsd ?? '';
         const hiddenVal = dirty !== undefined ? dirty.hidden : p.hidden;
@@ -178,11 +231,11 @@
           : '';
 
         return `
-          <tr data-pid="${p.id}" data-fidx="${idx}" draggable="true" class="${dirty ? 'dirty' : ''} ${hiddenVal ? 'row-hidden' : ''}">
+          <tr data-pid="${p.id}" data-fidx="${idx}" draggable="true" class="${dirty || pendingPos !== undefined ? 'dirty' : ''} ${hiddenVal ? 'row-hidden' : ''}">
             <td>
               <div class="adm-order-cell">
                 <span class="adm-drag-handle" title="Drag to reorder">⋮⋮</span>
-                <input type="number" min="1" max="${adminProducts.length}" class="adm-pos-input js-pos-input" value="${p.sortPosition || idx + 1}" title="Type position # and press Enter" />
+                <input type="number" min="1" max="${adminProducts.length}" class="adm-pos-input js-pos-input ${pendingPos !== undefined ? 'pos-dirty' : ''}" value="${shownPos}" title="Type desired position # (1-${adminProducts.length}), then click Save Order" />
                 <div class="adm-move-btns">
                   <button type="button" class="adm-move-btn js-move-top" title="Move to #1 Top" ${(p.sortPosition || idx + 1) === 1 ? 'disabled' : ''}>⤒</button>
                   <button type="button" class="adm-move-btn js-move-up" title="Move Up" ${idx === 0 ? 'disabled' : ''}>↑</button>
@@ -245,27 +298,29 @@
       const prod = adminProducts.find((x) => String(x.id) === pid);
       if (!prod) return;
 
-      // Direct Position Number input (type number + Enter or blur)
+      // Fast Batch Position Number input (type numbers across multiple rows without table jumping!)
       const posInput = tr.querySelector('.js-pos-input');
       if (posInput) {
-        const commitPos = () => {
+        posInput.addEventListener('input', () => {
           const val = Math.floor(Number(posInput.value));
           const currentPos = prod.sortPosition || fidx + 1;
-          if (!Number.isFinite(val) || val < 1) {
-            posInput.value = String(currentPos);
-            return;
+          if (!Number.isFinite(val) || val < 1 || val === currentPos) {
+            pendingPosMap.delete(pid);
+            posInput.classList.remove('pos-dirty');
+            if (!dirtyMap.has(pid)) tr.classList.remove('dirty');
+          } else {
+            pendingPosMap.set(pid, val);
+            posInput.classList.add('pos-dirty');
+            tr.classList.add('dirty');
           }
-          if (val !== currentPos) {
-            moveProductToPosition(pid, val);
-          }
-        };
+          updateStickyBar();
+        });
         posInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
-            posInput.blur();
+            applyBatchPositions();
           }
         });
-        posInput.addEventListener('change', commitPos);
       }
 
       // Move Top / Up / Down quick buttons
@@ -885,8 +940,8 @@
     if (adminAutoTimer) clearInterval(adminAutoTimer);
     adminAutoTimer = setInterval(async () => {
       if (document.hidden) return;
-      // Never interrupt if admin has unsaved price edits, is dragging, typing, or has a modal open
-      if (dirtyMap.size > 0 || isDraggingRow) return;
+      // Never interrupt if admin has unsaved price/position edits, is dragging, typing, or has a modal open
+      if (dirtyMap.size > 0 || pendingPosMap.size > 0 || isDraggingRow) return;
       const modalOpen =
         document.getElementById('admProdModal')?.classList.contains('open') ||
         document.getElementById('admCustomModal')?.classList.contains('open') ||
@@ -1002,8 +1057,12 @@
       }
     });
 
+    document.getElementById('admSaveOrderTopBtn')?.addEventListener('click', applyBatchPositions);
+    document.getElementById('admSaveOrderStickyBtn')?.addEventListener('click', applyBatchPositions);
+
     document.getElementById('admDiscardBtn')?.addEventListener('click', () => {
       dirtyMap.clear();
+      pendingPosMap.clear();
       updateStickyBar();
       renderProductsTable();
     });

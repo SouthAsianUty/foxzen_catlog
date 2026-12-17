@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/shell.css?v=8" />
-  <link rel="stylesheet" href="/css/store.css?v=8" />
-  <link rel="stylesheet" href="/css/admin.css?v=8" />
+  <link rel="stylesheet" href="/css/shell.css?v=9" />
+  <link rel="stylesheet" href="/css/store.css?v=9" />
+  <link rel="stylesheet" href="/css/admin.css?v=9" />
 </head>
 <body class="admin-body">
   <div class="fx-top-accent"></div>
@@ -123,12 +123,13 @@
               <option value="auto">Auto Priced Only</option>
             </select>
             <div style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap">
+              <button type="button" id="admSaveOrderTopBtn" class="dv-btn-ink" style="display:none;height:40px;padding:0 16px;font-size:13px;background:#2563eb">✓ Save Order (<span id="admPosDirtyTopCount">0</span>)</button>
               <button type="button" id="admSortDemandBtn" class="dv-btn-outline" style="height:40px;padding:0 14px;font-size:13px" title="Auto-arrange products with highest sales on top">⚡ Sort by Demand</button>
               <button type="button" id="admAddProductBtn" class="dv-btn-ink" style="height:40px;padding:0 18px">+ Add My Product</button>
             </div>
           </div>
           <div style="font-size:12px;color:#64748b;margin-bottom:10px">
-            Tip: Type any position number (e.g. <strong>1</strong>, <strong>2</strong>, <strong>5</strong>) and press <strong>Enter</strong>, or drag <strong>⋮⋮</strong> / click <strong>⤒ ↑ ↓</strong>. Exact same order shows live on your storefront.
+            Fast arrange: Type position numbers (<strong>1, 2, 3, 4...</strong>) across multiple products without the table jumping, then click <strong>Save Order</strong> (or drag <strong>⋮⋮</strong> / click <strong>⤒ ↑ ↓</strong>).
           </div>
 
           <div class="adm-table-wrap">
@@ -479,9 +480,10 @@
 
     <!-- Sticky Unsaved Bulk Save Bar -->
     <div class="adm-sticky-save" id="admStickySave">
-      <span id="admDirtyCount" style="font-size:13.5px;font-weight:700">0 unsaved price changes</span>
+      <span id="admDirtyCount" style="font-size:13.5px;font-weight:700">0 unsaved changes</span>
       <button type="button" id="admDiscardBtn" style="border:1px solid rgba(255,255,255,0.25);background:transparent;color:#fff;padding:7px 14px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer">Discard</button>
-      <button type="button" id="admSaveAllBtn" style="border:none;background:#10b981;color:#fff;padding:8px 18px;border-radius:99px;font-size:13px;font-weight:800;cursor:pointer">Save All Prices</button>
+      <button type="button" id="admSaveOrderStickyBtn" style="display:none;border:none;background:#2563eb;color:#fff;padding:8px 18px;border-radius:99px;font-size:13px;font-weight:800;cursor:pointer">Save Order</button>
+      <button type="button" id="admSaveAllBtn" style="display:none;border:none;background:#10b981;color:#fff;padding:8px 18px;border-radius:99px;font-size:13px;font-weight:800;cursor:pointer">Save All Prices</button>
     </div>
   </div>
 
@@ -680,7 +682,7 @@
 
   <div class="adm-toast" id="admToast"></div>
 
-  <script src="/js/common.js?v=8"></script>
-  <script src="/js/admin.js?v=8"></script>
+  <script src="/js/common.js?v=9"></script>
+  <script src="/js/admin.js?v=9"></script>
 </body>
 </html>
