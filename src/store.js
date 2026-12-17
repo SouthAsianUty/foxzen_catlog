@@ -5,7 +5,20 @@ const { hashPassword } = require('./auth');
 
 const DATA_DIR = process.env.DATA_DIR
   ? path.resolve(process.env.DATA_DIR)
-  : path.join(__dirname, '..', 'data');
+  : process.env.RAILWAY_VOLUME_MOUNT_PATH
+    ? path.resolve(process.env.RAILWAY_VOLUME_MOUNT_PATH)
+    : path.join(__dirname, '..', 'data');
+
+function getStorageInfo() {
+  const onRailway = Boolean(process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_PROJECT_ID);
+  const hasVolume = Boolean(process.env.RAILWAY_VOLUME_MOUNT_PATH || process.env.DATA_DIR);
+  return {
+    dataDir: DATA_DIR,
+    onRailway,
+    hasVolume,
+    hasEnvPassword: Boolean(process.env.ADMIN_PASSWORD)
+  };
+}
 const SEED_OVERRIDES_FILE = path.join(__dirname, '..', 'seed', 'overrides.json');
 const LOGOS_DIR = path.join(DATA_DIR, 'logos');
 const CUSTOM_LOGOS_DIR = path.join(DATA_DIR, 'custom-logos');
@@ -71,6 +84,7 @@ function defaultSettings() {
     syncIntervalSeconds: 30,
     adminUsername: defaultUsername,
     adminPasswordHash: hashPassword(defaultPassword),
+    passwordChangedInUi: false,
     sessionSecret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex')
   };
 }
@@ -83,6 +97,7 @@ let ordersCache = null;
 
 function initStore() {
   ensureDirs();
+  console.log(`[FoxzenStore] Using DATA_DIR: ${DATA_DIR}`);
   const defaults = defaultSettings();
   const existing = readJson(SETTINGS_FILE, null);
   if (!existing) {
@@ -92,8 +107,13 @@ function initStore() {
     settingsCache = { ...defaults, ...existing };
     if (!settingsCache.adminPasswordHash) {
       settingsCache.adminPasswordHash = defaults.adminPasswordHash;
+    } else if (!existing.passwordChangedInUi && process.env.ADMIN_PASSWORD) {
+      // Honor Railway ADMIN_PASSWORD env var until user overrides password inside Admin UI
+      settingsCache.adminPasswordHash = hashPassword(process.env.ADMIN_PASSWORD);
     }
-    if (!settingsCache.sessionSecret) {
+    if (process.env.SESSION_SECRET) {
+      settingsCache.sessionSecret = process.env.SESSION_SECRET;
+    } else if (!settingsCache.sessionSecret) {
       settingsCache.sessionSecret = defaults.sessionSecret;
     }
     writeJsonAtomic(SETTINGS_FILE, settingsCache);
@@ -212,6 +232,7 @@ function updateSettings(patch) {
   }
   if (patch.newPassword && String(patch.newPassword).trim().length >= 4) {
     next.adminPasswordHash = hashPassword(String(patch.newPassword).trim());
+    next.passwordChangedInUi = true;
   }
 
   settingsCache = next;
@@ -723,6 +744,7 @@ module.exports = {
   DATA_DIR,
   LOGOS_DIR,
   CUSTOM_LOGOS_DIR,
+  getStorageInfo,
   initStore,
   getSettings,
   getPublicSettings,

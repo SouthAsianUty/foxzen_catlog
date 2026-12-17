@@ -904,6 +904,26 @@
     if (!json.success) return;
     adminProducts = json.data.products || [];
     adminSettings = json.data.settings || {};
+    const stBox = document.getElementById('admStorageStatus');
+    const stInfo = json.data.storage;
+    if (stBox && stInfo) {
+      if (stInfo.hasVolume) {
+        stBox.style.background = '#ecfdf5';
+        stBox.style.borderColor = '#a7f3d0';
+        stBox.style.color = '#047857';
+        stBox.innerHTML = `<strong>✓ Persistent Volume Active</strong> (${Foxzen.escapeHtml(stInfo.dataDir)})<br/>Your saved password, prices, custom products, and order sequence will stay saved across all code pushes &amp; redeploys.`;
+      } else if (stInfo.onRailway) {
+        stBox.style.background = '#fffbeb';
+        stBox.style.borderColor = '#fde68a';
+        stBox.style.color = '#92400e';
+        stBox.innerHTML = `<strong>⚠ Railway Volume Not Attached Yet</strong><br/>Mount a Railway Volume (e.g. at <code>/app/data</code>) OR set <code>ADMIN_PASSWORD</code> in Railway → Variables so your password &amp; data never reset on code updates.`;
+      } else {
+        stBox.style.background = '#f8fafc';
+        stBox.style.borderColor = '#e2e8f0';
+        stBox.style.color = '#475569';
+        stBox.innerHTML = `Local persistent storage: <code>${Foxzen.escapeHtml(stInfo.dataDir)}</code>`;
+      }
+    }
     const meta = document.getElementById('admSyncMeta');
     if (meta && json.data.syncedAt) {
       const t = new Date(json.data.syncedAt).toLocaleTimeString([], {

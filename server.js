@@ -20,6 +20,7 @@ if (fs.existsSync(envPath)) {
 
 const {
   initStore,
+  getStorageInfo,
   getSettings,
   getPublicSettings,
   updateSettings,
@@ -329,7 +330,8 @@ app.get('/api/admin/catalog', requireAdmin, (req, res) => {
     success: true,
     data: {
       ...catalog,
-      settings: safeSettings
+      settings: safeSettings,
+      storage: getStorageInfo()
     }
   });
 });
