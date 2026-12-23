@@ -7,9 +7,9 @@ A full-stack digital storefront built for **Foxzen Digital**, featuring real-tim
 npm install
 npm start
 ```
-- **Storefront**: `http://localhost:3000`
-- **Admin Panel**: `http://localhost:3000/admin`
-- **Health Check**: `http://localhost:3000/health`
+- **Storefront**: `http://localhost:4789`
+- **Admin Panel**: `http://localhost:4789/admin`
+- **Health Check**: `http://localhost:4789/health`
 
 ## Deploy Live on Railway
 1. Push this repository to GitHub.

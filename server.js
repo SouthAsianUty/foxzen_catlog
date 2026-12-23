@@ -60,7 +60,7 @@ hydrateFromCacheFirst();
 
 const app = express();
 app.set('trust proxy', 1);
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || 4789;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
 function isHttpsReq(req) {
@@ -467,9 +467,17 @@ app.get('/admin', (req, res) => sendPage(res, 'admin.html'));
 app.get('/', (req, res) => sendPage(res, 'index.html'));
 
 // Start server + immediate live sync
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n🚀 Foxzen Digital storefront running on port ${PORT}`);
-  console.log(`🔧 Admin Panel available at /admin\n`);
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`\n🚀 Foxzen Digital storefront running at http://localhost:${PORT}`);
+  console.log(`🔧 Admin Panel available at http://localhost:${PORT}/admin\n`);
   syncFromQamify().catch(() => {});
   startAutoSync();
+});
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`\n❌ Port ${PORT} is already in use. Set a different PORT in .env or stop the existing process.\n`);
+    process.exit(1);
+  }
+  throw err;
 });
