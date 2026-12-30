@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="hcBg" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E11D48"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#hcBg)"/>
+  <circle cx="98" cy="28" r="14" fill="#FFFFFF" fill-opacity="0.16"/>
+  <path d="M48 34V66M48 50C48 44 54 41 60 41C67 41 72 45 72 53V66" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="84" cy="41" r="4.5" fill="#FDE047"/>
+  <text x="64" y="96" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="18.5" font-weight="800" letter-spacing="0.5">hoichoi</text>
+</svg>

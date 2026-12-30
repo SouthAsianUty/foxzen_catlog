@@ -47,8 +47,18 @@
       const json = await res.json();
       if (!json.success) throw new Error(json.error || 'Order not found');
       const o = json.data;
-      const tgHandle = (settings.supportTelegram || 'foxzendigital_support').replace(/^@/, '');
+      const tgHandle = (settings.supportTelegram || 'FOXZEN_DIGITAL').replace(/^@/, '');
       const waNum = (settings.whatsappNumber || '918081031163').replace(/[^0-9]/g, '');
+      const activationWaText =
+        `Hi ${settings.brandName || 'Foxzen Digital'}! I completed payment for Order ${o.code}\n` +
+        `Product: ${o.productName} (Qty: ${o.qty})\n` +
+        `Amount: ${Foxzen.formatPrice(o.totalAmount, o.currency)}\n` +
+        (o.paymentRef ? `Payment Ref/UTR: ${o.paymentRef}\n` : '') +
+        (o.deliveryInput ? `Activation Number / Email: ${o.deliveryInput}\n` : 'My Indian Mobile Number / Email for activation: ') +
+        `Please activate my plan!`;
+      const activationWaUrl = waNum
+        ? `https://wa.me/${waNum}?text=${encodeURIComponent(activationWaText)}`
+        : `https://t.me/${tgHandle}?text=${encodeURIComponent(activationWaText)}`;
       const helpUrl = waNum
         ? `https://wa.me/${waNum}?text=${encodeURIComponent(`Hi! I need help with Order ${o.code}`)}`
         : `https://t.me/${tgHandle}?text=${encodeURIComponent(`Hi! I need help with Order ${o.code}`)}`;
@@ -85,6 +95,22 @@
                 <div style="padding:12px;border-radius:12px;background:${step3 ? '#ecfdf5' : '#f8fafc'};border:1px solid ${step3 ? '#a7f3d0' : '#e2e8f0'}">
                   <div style="font-size:12px;font-weight:700;color:${step3 ? '#047857' : '#94a3b8'}">3. Delivered</div>
                 </div>
+              </div>
+            `
+              : ''
+          }
+
+          ${
+            !o.deliveredCredentials && o.status !== 'cancelled'
+              ? `
+              <div style="margin-bottom:18px;padding:16px 18px;border-radius:14px;background:#ecfdf5;border:1.5px solid #6ee7b7">
+                <div style="font-size:14px;font-weight:800;color:#065f46;margin-bottom:4px">📱 Share Mobile Number / Email on WhatsApp for Fast Activation</div>
+                <div style="font-size:13px;color:#047857;line-height:1.5;margin-bottom:12px">
+                  After payment, click below to send your Order Code (<strong>${Foxzen.escapeHtml(o.code)}</strong>) and Indian Mobile Number / Email directly to our WhatsApp (<strong>+${Foxzen.escapeHtml(waNum)}</strong>) for quick activation!
+                </div>
+                <a href="${Foxzen.escapeHtml(activationWaUrl)}" target="_blank" rel="noopener" class="dv-btn-ink" style="background:#047857;height:42px;padding:0 20px">
+                  Share Number on WhatsApp (+${Foxzen.escapeHtml(waNum)})
+                </a>
               </div>
             `
               : ''

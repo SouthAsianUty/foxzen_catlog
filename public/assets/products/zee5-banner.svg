@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="zBgGlow" cx="72%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#F3E8FF"/>
+      <stop offset="45%" stop-color="#FCE7F3"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </radialGradient>
+    <linearGradient id="zBrand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="55%" stop-color="#EC4899"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+    <linearGradient id="zTile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2E1065"/>
+      <stop offset="100%" stop-color="#090414"/>
+    </linearGradient>
+    <linearGradient id="zRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EC4899"/>
+      <stop offset="50%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="zPed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <filter id="zShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#2E1065" flood-opacity="0.22"/>
+    </filter>
+    <filter id="zPedSh" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#zBgGlow)"/>
+  <circle cx="570" cy="270" r="220" stroke="#A855F7" stroke-opacity="0.2" stroke-width="2" stroke-dasharray="6 8"/>
+  <circle cx="570" cy="270" r="158" stroke="#EC4899" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <g transform="translate(602, 34)">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="url(#zBrand)"/>
+    <path d="M6.5 7.5L10.5 11H17.5L21.5 7.5L20.5 16.5L14 22L7.5 16.5L6.5 7.5Z" fill="#FFFFFF"/>
+    <path d="M11 13.5H17L14 18.2L11 13.5Z" fill="url(#zBrand)"/>
+    <text x="36" y="19" fill="url(#zBrand)" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="15" font-weight="800" letter-spacing="0.8">FOXZEN DIGITAL</text>
+  </g>
+
+  <g transform="translate(56, 138)">
+    <rect x="0" y="0" width="186" height="32" rx="16" fill="#0F172A"/>
+    <circle cx="18" cy="16" r="4.5" fill="#10B981"/>
+    <text x="31" y="21" fill="#FFFFFF" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="12" font-weight="800" letter-spacing="1.1">1 YEAR PREMIUM</text>
+
+    <text x="0" y="100" fill="#0F172A" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="58" font-weight="800" letter-spacing="-1.5">Zee5</text>
+    <text x="0" y="142" fill="url(#zBrand)" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="25" font-weight="800">1 Year Plan · Indian Number</text>
+
+    <text x="0" y="205" fill="#64748B" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="19" font-weight="600">Only</text>
+    <text x="52" y="208" fill="#0F172A" font-family="JetBrains Mono, monospace" font-size="40" font-weight="800">₹499</text>
+    <text x="176" y="205" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="21" font-weight="700">/ $5.50</text>
+
+    <rect x="0" y="242" width="405" height="36" rx="18" fill="#ECFDF5" stroke="#A7F3D0"/>
+    <text x="16" y="265" fill="#047857" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="13.5" font-weight="700">✓ Indian Mobile Number Only (+91) · WhatsApp Activation</text>
+  </g>
+
+  <g transform="translate(565, 295)">
+    <ellipse cx="0" cy="118" rx="116" ry="24" fill="url(#zPed)" stroke="url(#zRing)" stroke-opacity="0.5" stroke-width="2" filter="url(#zPedSh)"/>
+    <ellipse cx="0" cy="114" rx="84" ry="13" fill="#FFFFFF" fill-opacity="0.8"/>
+
+    <g transform="translate(-88, -108) rotate(-6 88 88)" filter="url(#zShadow)">
+      <rect width="176" height="176" rx="38" fill="#FFFFFF"/>
+      <rect x="16" y="16" width="144" height="144" rx="28" fill="url(#zTile)"/>
+      <circle cx="88" cy="88" r="52" stroke="url(#zRing)" stroke-width="6.5" stroke-dasharray="245 36" stroke-linecap="round"/>
+      <text x="88" y="100" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="36" font-weight="900">ZEE5</text>
+    </g>
+  </g>
+</svg>

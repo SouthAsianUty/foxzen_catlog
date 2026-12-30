@@ -151,8 +151,8 @@
               p.delivery === 'manual'
                 ? `
                 <div class="co-field">
-                  <label for="coDeliveryInput">Activation Account / Notes (Team Delivery)</label>
-                  <textarea id="coDeliveryInput" rows="2" class="co-textarea" placeholder="Enter email or account details required for activation (if applicable)">${Foxzen.escapeHtml(prevDelivery)}</textarea>
+                  <label for="coDeliveryInput">Activation Mobile Number (+91 Indian) / Email *</label>
+                  <textarea id="coDeliveryInput" rows="2" class="co-textarea" placeholder="Enter your Indian Mobile Number (+91) for OTT plans or Email for Canva — after payment also share on WhatsApp (+${Foxzen.escapeHtml(waNum || '918081031163')}) for instant activation">${Foxzen.escapeHtml(prevDelivery)}</textarea>
                 </div>
               `
                 : `<input type="hidden" id="coDeliveryInput" value="${Foxzen.escapeHtml(prevDelivery)}" />`

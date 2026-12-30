@@ -20,6 +20,7 @@ function getStorageInfo() {
   };
 }
 const SEED_OVERRIDES_FILE = path.join(__dirname, '..', 'seed', 'overrides.json');
+const SEED_CUSTOM_PRODUCTS_FILE = path.join(__dirname, '..', 'seed', 'custom-products.json');
 const LOGOS_DIR = path.join(DATA_DIR, 'logos');
 const CUSTOM_LOGOS_DIR = path.join(DATA_DIR, 'custom-logos');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
@@ -133,7 +134,27 @@ function initStore() {
   }
 
   customProductsCache = readJson(CUSTOM_PRODUCTS_FILE, []);
-  if (!fs.existsSync(CUSTOM_PRODUCTS_FILE)) {
+  if (!Array.isArray(customProductsCache)) customProductsCache = [];
+  const seedCustomProducts = readJson(SEED_CUSTOM_PRODUCTS_FILE, []);
+  const deletedSeeds = new Set(
+    Array.isArray(settingsCache.deletedSeedCustomIds) ? settingsCache.deletedSeedCustomIds : []
+  );
+  const existingCustomIds = new Set(customProductsCache.map((p) => String(p.id)));
+  let mergedAnyCustom = false;
+  if (Array.isArray(seedCustomProducts) && seedCustomProducts.length > 0) {
+    // Insert any newly added seeded custom products that haven't been deleted by admin
+    for (let i = seedCustomProducts.length - 1; i >= 0; i--) {
+      const sp = seedCustomProducts[i];
+      if (!sp || !sp.id) continue;
+      const sid = String(sp.id);
+      if (!existingCustomIds.has(sid) && !deletedSeeds.has(sid)) {
+        customProductsCache.unshift(sp);
+        existingCustomIds.add(sid);
+        mergedAnyCustom = true;
+      }
+    }
+  }
+  if (!fs.existsSync(CUSTOM_PRODUCTS_FILE) || mergedAnyCustom) {
     writeJsonAtomic(CUSTOM_PRODUCTS_FILE, customProductsCache);
   }
 
@@ -718,6 +739,13 @@ function deleteCustomProduct(id) {
   all.splice(idx, 1);
   customProductsCache = all;
   writeJsonAtomic(CUSTOM_PRODUCTS_FILE, customProductsCache);
+
+  // Track deleted seeded IDs so redeploy doesn't resurrect deleted seed products
+  const s = getSettings();
+  const delSet = new Set(Array.isArray(s.deletedSeedCustomIds) ? s.deletedSeedCustomIds : []);
+  delSet.add(String(id));
+  s.deletedSeedCustomIds = Array.from(delSet);
+  writeJsonAtomic(SETTINGS_FILE, s);
   return true;
 }
 

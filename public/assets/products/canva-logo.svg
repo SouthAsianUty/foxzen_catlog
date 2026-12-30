@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="cvBg" x1="10" y1="10" x2="118" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00C4CC"/>
+      <stop offset="52%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#7D2AE8"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#cvBg)"/>
+  <circle cx="64" cy="60" r="40" fill="#FFFFFF" fill-opacity="0.14"/>
+  <text x="64" y="68" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-style="italic" font-size="31" font-weight="700">Canva</text>
+  <rect x="34" y="84" width="60" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.22"/>
+  <text x="64" y="98" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="10.5" font-weight="800" letter-spacing="1">EDU PRO</text>
+</svg>
