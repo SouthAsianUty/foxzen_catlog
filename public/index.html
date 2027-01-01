@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/shell.css?v=12" />
-  <link rel="stylesheet" href="/css/store.css?v=12" />
+  <link rel="stylesheet" href="/css/shell.css?v=14" />
+  <link rel="stylesheet" href="/css/store.css?v=14" />
 </head>
 <body>
   <div id="fx-shell-header"></div>
@@ -99,26 +99,32 @@
       </div>
     </section>
 
-    <!-- New Year 2027 Celebration Card -->
+    <!-- New Year 2027 Product-Logo Mosaic Celebration Card -->
     <section class="fx-ny-card-wrap" id="fxNewYearSection" style="display:none">
       <div class="fx-ny-card">
-        <div>
-          <div class="fx-ny-card-badge">✨ Happy New Year 2027 · Special Offers</div>
-          <h2>Start 2027 Smarter With Foxzen Digital</h2>
-          <p>
-            Wishing you a successful &amp; creative 2027! Grab annual OTT plans (SonyLiv, Zee5, Hotstar, Hoichoi), Canva Edu Pro, and top AI subscriptions at unbeatable New Year prices.
-          </p>
-        </div>
-        <div class="fx-ny-card-right">
+        <div class="fx-ny-top-row">
+          <div>
+            <div class="fx-ny-card-badge">✨ Foxzen Digital · Happy New Year 2027</div>
+            <p>Watch our live product logos come together to wish you a successful &amp; creative 2027!</p>
+          </div>
           <div class="fx-ny-timer" id="fxNyTimer" aria-label="New Year offers countdown">
             <div class="fx-ny-tbox"><strong id="nyDays">06</strong><span>Days</span></div>
             <div class="fx-ny-tbox"><strong id="nyHours">12</strong><span>Hrs</span></div>
             <div class="fx-ny-tbox"><strong id="nyMins">00</strong><span>Min</span></div>
             <div class="fx-ny-tbox"><strong id="nySecs">00</strong><span>Sec</span></div>
           </div>
+        </div>
+
+        <!-- Animated Product Logo Mosaic Stage ("HAPPY NEW YEAR") -->
+        <div class="fx-ny-mosaic-stage" id="fxLogoMosaicStage" aria-label="Happy New Year 2027 spelled with Foxzen Digital product logos"></div>
+
+        <div class="fx-ny-bottom-row">
+          <div style="font-size:13.5px;color:#e2e8f0">
+            <strong style="color:#fde047;font-family:var(--font-mono)">★ 2027 SPECIALS ★</strong> — Instant deals on SonyLiv, Zee5, Hotstar, Hoichoi, Canva Edu Pro &amp; top AI tools.
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <a href="#products" class="fx-ny-btn-gold">Shop 2027 Deals →</a>
-            <button type="button" id="fxCelebrateBtn" class="fx-ny-cta" style="height:40px;padding:0 14px;cursor:pointer">🎆 Celebrate</button>
+            <button type="button" id="fxCelebrateBtn" class="fx-ny-cta" style="height:40px;padding:0 16px;cursor:pointer">🎆 Replay Logo Animation</button>
           </div>
         </div>
       </div>
@@ -179,7 +185,7 @@
 
   <div id="fx-shell-footer"></div>
 
-  <script src="/js/common.js?v=12"></script>
-  <script src="/js/home.js?v=12"></script>
+  <script src="/js/common.js?v=14"></script>
+  <script src="/js/home.js?v=14"></script>
 </body>
 </html>

@@ -31,18 +31,76 @@
 .fx-ny-card {
   position: relative;
   overflow: hidden;
-  border-radius: 22px;
-  padding: 26px 30px;
-  background: radial-gradient(circle at 88% 20%, rgba(255, 46, 138, 0.34), transparent 44%),
-    radial-gradient(circle at 12% 90%, rgba(245, 158, 11, 0.26), transparent 46%),
-    linear-gradient(125deg, #0f172a 0%, #1e1b4b 56%, #2e1065 100%);
+  border-radius: 24px;
+  padding: 28px 28px 24px;
+  background: radial-gradient(circle at 85% 18%, rgba(255, 46, 138, 0.3), transparent 44%),
+    radial-gradient(circle at 14% 88%, rgba(245, 158, 11, 0.24), transparent 46%),
+    linear-gradient(135deg, #0b1120 0%, #1e1b4b 54%, #2e1065 100%);
   color: #ffffff;
-  border: 1px solid rgba(253, 224, 71, 0.26);
-  box-shadow: 0 20px 44px -20px rgba(15, 23, 42, 0.45);
-  display: grid;
-  grid-template-columns: 1.35fr auto;
-  gap: 24px;
+  border: 1px solid rgba(253, 224, 71, 0.28);
+  box-shadow: 0 24px 52px -22px rgba(15, 23, 42, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fx-ny-top-row {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.fx-ny-mosaic-stage {
+  position: relative;
+  width: 100%;
+  min-height: 250px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse 75% 65% at 50% 50%, rgba(255, 255, 255, 0.06) 0%, rgba(15, 23, 42, 0.45) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.fx-ny-logo-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 7px;
+  background: #ffffff;
+  padding: 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(253, 224, 71, 0.38);
+  will-change: transform, opacity;
+  transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease, box-shadow 0.4s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.fx-ny-logo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 5px;
+  pointer-events: none;
+  display: block;
+}
+
+.fx-ny-logo-tile.formed {
+  box-shadow: 0 6px 16px rgba(255, 46, 138, 0.28), 0 0 10px rgba(253, 224, 71, 0.35);
+}
+
+.fx-ny-logo-tile.shimmer {
+  box-shadow: 0 0 18px rgba(253, 224, 71, 0.85), 0 0 0 1.5px #fde047;
+}
+
+.fx-ny-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .fx-ny-card-badge {

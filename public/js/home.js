@@ -221,7 +221,7 @@
       if (sub && s.heroSubtitle) sub.textContent = s.heroSubtitle;
 
       if (s.showNewYearTheme !== false) {
-        initNewYear2027();
+        initNewYear2027(allProducts);
       }
 
       const statP = document.getElementById('statProducts');
@@ -374,7 +374,169 @@
     requestAnimationFrame(frame);
   }
 
-  function initNewYear2027() {
+  const PIXEL_FONT = {
+    H: ['1001', '1001', '1111', '1001', '1001'],
+    A: ['0110', '1001', '1111', '1001', '1001'],
+    P: ['1110', '1001', '1110', '1000', '1000'],
+    Y: ['10001', '01010', '00100', '00100', '00100'],
+    N: ['1001', '1101', '1011', '1001', '1001'],
+    E: ['1111', '1000', '1110', '1000', '1111'],
+    W: ['10001', '10001', '10101', '11011', '10001'],
+    R: ['1110', '1001', '1110', '1010', '1001'],
+    '2': ['1110', '0001', '0110', '1000', '1111'],
+    '0': ['0110', '1001', '1001', '1001', '0110'],
+    '7': ['1111', '0001', '0010', '0100', '0100'],
+    ' ': ['00', '00', '00', '00', '00']
+  };
+
+  function buildWordGrid(lines) {
+    const lineCoords = lines.map((line) => {
+      const pts = [];
+      let colCursor = 0;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        const glyph = PIXEL_FONT[ch] || PIXEL_FONT[' '];
+        const width = glyph[0].length;
+        for (let r = 0; r < glyph.length; r++) {
+          for (let c = 0; c < width; c++) {
+            if (glyph[r][c] === '1') {
+              pts.push({ col: colCursor + c, row: r });
+            }
+          }
+        }
+        colCursor += width + (ch === ' ' ? 0 : 1);
+      }
+      return { pts, totalCols: Math.max(1, colCursor - 1) };
+    });
+    return lineCoords;
+  }
+
+  let mosaicController = null;
+
+  function initLogoMosaic(products) {
+    const stage = document.getElementById('fxLogoMosaicStage');
+    if (!stage) return;
+
+    const logoPool = (products || [])
+      .filter((p) => p.logoSrc)
+      .map((p) => ({ src: p.logoSrc, name: p.name, url: p.url }));
+    if (logoPool.length === 0) {
+      logoPool.push({ src: '/favicon.svg', name: 'Foxzen Digital', url: '/#products' });
+    }
+
+    const lines = buildWordGrid(['HAPPY', 'NEW YEAR']);
+    const maxCols = Math.max(...lines.map((l) => l.totalCols));
+    let tiles = [];
+    let shimmerTimer = null;
+
+    function layoutAndAnimate(scatterFirst = true) {
+      const stageW = Math.max(280, stage.clientWidth || 960);
+      const padX = stageW < 520 ? 14 : 28;
+      const padY = stageW < 520 ? 18 : 26;
+      const gap = stageW < 520 ? 2 : 3;
+      const tileSize = Math.max(8, Math.min(24, Math.floor((stageW - padX * 2 - (maxCols - 1) * gap) / maxCols)));
+      const step = tileSize + gap;
+      const lineGap = Math.max(14, Math.round(tileSize * 1.15));
+      const lineH = 5 * step - gap;
+      const totalH = padY * 2 + lineH * 2 + lineGap;
+      stage.style.height = `${totalH}px`;
+
+      // Compute final (x, y) target for every pixel across both lines
+      const targets = [];
+      lines.forEach((lineObj, lineIdx) => {
+        const lineW = lineObj.totalCols * step - gap;
+        const offsetX = Math.round((stageW - lineW) / 2);
+        const offsetY = padY + lineIdx * (lineH + lineGap);
+        for (const pt of lineObj.pts) {
+          targets.push({
+            x: offsetX + pt.col * step,
+            y: offsetY + pt.row * step,
+            colNorm: (offsetX + pt.col * step) / stageW
+          });
+        }
+      });
+
+      // Build DOM tiles once
+      if (tiles.length !== targets.length) {
+        stage.innerHTML = '';
+        tiles = targets.map((t, idx) => {
+          const item = logoPool[idx % logoPool.length];
+          const el = document.createElement('a');
+          el.className = 'fx-ny-logo-tile';
+          el.href = item.url || '/#products';
+          el.title = item.name || 'Foxzen Digital';
+          el.innerHTML = `<img src="${Foxzen.escapeHtml(item.src)}" alt="" loading="lazy" />`;
+          stage.appendChild(el);
+          return { el, target: t };
+        });
+      } else {
+        tiles.forEach((tObj, i) => {
+          tObj.target = targets[i];
+        });
+      }
+
+      if (shimmerTimer) clearInterval(shimmerTimer);
+
+      tiles.forEach(({ el, target }, i) => {
+        el.style.width = `${tileSize}px`;
+        el.style.height = `${tileSize}px`;
+        el.style.borderRadius = `${Math.max(3, Math.round(tileSize * 0.28))}px`;
+        el.classList.remove('formed', 'shimmer');
+
+        if (scatterFirst) {
+          const sx = Math.random() * (stageW - tileSize);
+          const sy = Math.random() * (totalH - tileSize);
+          const rot = Math.round((Math.random() - 0.5) * 90);
+          el.style.transition = 'none';
+          el.style.opacity = '0.25';
+          el.style.transform = `translate3d(${sx}px, ${sy}px, 0) rotate(${rot}deg) scale(0.55)`;
+        } else {
+          el.style.transition = 'transform 0.35s ease';
+          el.style.opacity = '1';
+          el.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) rotate(0deg) scale(1)`;
+          el.classList.add('formed');
+        }
+      });
+
+      if (scatterFirst) {
+        // Force reflow, then fly every product logo smoothly into "HAPPY NEW YEAR"
+        void stage.offsetWidth;
+        tiles.forEach(({ el, target }, i) => {
+          const delayMs = Math.round(target.colNorm * 700 + (i % 7) * 28);
+          el.style.transition = `transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, opacity 0.6s ease ${delayMs}ms, box-shadow 0.4s ease`;
+          el.style.opacity = '1';
+          el.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) rotate(0deg) scale(1)`;
+          setTimeout(() => el.classList.add('formed'), delayMs + 900);
+        });
+      }
+
+      // Gentle periodic golden shimmer sweep across formed product logos
+      shimmerTimer = setInterval(() => {
+        if (document.hidden) return;
+        tiles.forEach(({ el, target }) => {
+          const d = Math.round(target.colNorm * 900);
+          setTimeout(() => {
+            el.classList.add('shimmer');
+            setTimeout(() => el.classList.remove('shimmer'), 420);
+          }, d);
+        });
+      }, 6000);
+    }
+
+    layoutAndAnimate(true);
+
+    let resizeDeb = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeDeb);
+      resizeDeb = setTimeout(() => layoutAndAnimate(false), 180);
+    });
+
+    mosaicController = {
+      replay: () => layoutAndAnimate(true)
+    };
+  }
+
+  function initNewYear2027(products) {
     const sec = document.getElementById('fxNewYearSection');
     if (sec) sec.style.display = 'block';
 
@@ -399,11 +561,13 @@
     tick();
     setInterval(tick, 1000);
 
-    // Gentle celebratory confetti burst on load + Celebrate button
+    initLogoMosaic(products);
+
+    // Gentle celebratory confetti burst on load + Replay button
     setTimeout(launchHeroConfetti, 350);
     document.getElementById('fxCelebrateBtn')?.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      setTimeout(launchHeroConfetti, 250);
+      mosaicController?.replay();
+      launchHeroConfetti();
     });
   }
 
