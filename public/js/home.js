@@ -16,64 +16,247 @@
   let orbitProducts = [];
   let orbitIndex = 0;
   let orbitTimer = null;
+  let heroSceneCleanup = null;
+  let heroAutoCycleTimer = null;
+  let currentHeroScene = 1;
 
-  function renderHeroOrbit(products) {
-    const ring = document.getElementById('heroOrbitRing');
-    const center = document.getElementById('heroOrbitCenter');
-    if (!ring || !center) return;
+  function detectInitialHeroScene() {
+    const pathMatch = window.location.pathname.match(/^\/([1-4])\/?$/);
+    if (pathMatch) return { scene: Number(pathMatch[1]), locked: true };
+    const qHero = Number(new URLSearchParams(window.location.search).get('hero'));
+    if (qHero >= 1 && qHero <= 4) return { scene: qHero, locked: true };
+    return { scene: 1, locked: false };
+  }
 
-    orbitProducts = products.filter((p) => p.inStock).slice(0, 12);
+  function renderHeroStage(products, sceneNum) {
+    const stage = document.getElementById('heroStage');
+    if (!stage) return;
+
+    if (typeof heroSceneCleanup === 'function') {
+      heroSceneCleanup();
+      heroSceneCleanup = null;
+    }
+    if (orbitTimer) {
+      clearInterval(orbitTimer);
+      orbitTimer = null;
+    }
+
+    currentHeroScene = sceneNum;
+    orbitProducts = products.filter((p) => p.inStock && p.logoSrc).slice(0, 12);
     if (orbitProducts.length === 0) orbitProducts = products.slice(0, 12);
     if (orbitProducts.length === 0) return;
 
-    ring.querySelectorAll('.fx-orbit-node').forEach((n) => n.remove());
+    stage.innerHTML = `
+      <div class="fx-hero-scene" id="fxHeroSceneHost"></div>
+      <div class="fx-hero-dots" aria-label="Switch hero animation">
+        ${[1, 2, 3, 4]
+          .map(
+            (n) =>
+              `<button type="button" class="fx-hero-dot ${n === sceneNum ? 'active' : ''}" data-scene="${n}" title="Animation #${n}">${n}</button>`
+          )
+          .join('')}
+      </div>
+    `;
 
-    const radius = 168;
-    const count = orbitProducts.length;
-
-    orbitProducts.forEach((p, idx) => {
-      const angle = (idx / count) * Math.PI * 2 - Math.PI / 2;
-      const x = 170 + Math.cos(angle) * radius;
-      const y = 170 + Math.sin(angle) * radius;
-
-      const node = document.createElement('button');
-      node.type = 'button';
-      node.className = 'fx-orbit-node';
-      node.style.left = `${x}px`;
-      node.style.top = `${y}px`;
-      node.title = p.name;
-      node.innerHTML = `<img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="${Foxzen.escapeHtml(p.name)}" />`;
-      node.onclick = () => {
-        orbitIndex = idx;
-        updateOrbitActive();
+    stage.querySelectorAll('.fx-hero-dot').forEach((btn) => {
+      btn.onclick = () => {
+        if (heroAutoCycleTimer) {
+          clearInterval(heroAutoCycleTimer);
+          heroAutoCycleTimer = null;
+        }
+        renderHeroStage(products, Number(btn.dataset.scene));
       };
-      ring.appendChild(node);
     });
 
-    function updateOrbitActive() {
-      const p = orbitProducts[orbitIndex % orbitProducts.length];
-      if (!p) return;
-      const nodes = ring.querySelectorAll('.fx-orbit-node');
-      nodes.forEach((n, i) => n.classList.toggle('active', i === orbitIndex % orbitProducts.length));
+    const host = document.getElementById('fxHeroSceneHost');
+    if (!host) return;
 
-      center.innerHTML = `
-        <a href="${Foxzen.escapeHtml(p.url)}" style="display:block">
-          <div class="fx-orbit-title">${Foxzen.escapeHtml(p.name)}</div>
-          <div class="fx-orbit-cat">${Foxzen.escapeHtml(p.categoryShortLabel)}</div>
-          <div class="fx-orbit-price">${Foxzen.escapeHtml(Foxzen.formatPrice(p))}</div>
-          <span class="fx-orbit-badge">⚡ ${p.delivery === 'auto' ? 'Instant delivery' : 'Fast delivery'}</span>
-        </a>
+    // Scene 1 & Scene 4: Orbital Ring (Scene 4 = Golden 2027 Festive Ring)
+    if (sceneNum === 1 || sceneNum === 4) {
+      const isNy = sceneNum === 4;
+      host.innerHTML = `
+        <div class="fx-orbit-ring ${isNy ? 'fx-ny-hero-ring' : ''}" id="heroOrbitRing">
+          <div class="fx-orbit-center" id="heroOrbitCenter"></div>
+        </div>
       `;
+      const ring = document.getElementById('heroOrbitRing');
+      const center = document.getElementById('heroOrbitCenter');
+      const radius = 160;
+      const count = orbitProducts.length;
+
+      orbitProducts.forEach((p, idx) => {
+        const angle = (idx / count) * Math.PI * 2 - Math.PI / 2;
+        const x = 170 + Math.cos(angle) * radius;
+        const y = 170 + Math.sin(angle) * radius;
+        const node = document.createElement('button');
+        node.type = 'button';
+        node.className = 'fx-orbit-node';
+        node.style.left = `${x}px`;
+        node.style.top = `${y}px`;
+        node.title = p.name;
+        node.innerHTML = `<img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="${Foxzen.escapeHtml(p.name)}" />`;
+        node.onclick = () => {
+          orbitIndex = idx;
+          updateOrbitActive();
+        };
+        ring.appendChild(node);
+      });
+
+      function updateOrbitActive() {
+        const p = orbitProducts[orbitIndex % orbitProducts.length];
+        if (!p || !ring || !center) return;
+        ring
+          .querySelectorAll('.fx-orbit-node')
+          .forEach((n, i) => n.classList.toggle('active', i === orbitIndex % orbitProducts.length));
+        center.innerHTML = `
+          <a href="${Foxzen.escapeHtml(p.url)}" style="display:block">
+            ${isNy ? `<div class="fx-ny-hero-year">2027</div>` : ''}
+            <div class="fx-orbit-title">${Foxzen.escapeHtml(p.name)}</div>
+            <div class="fx-orbit-cat">${Foxzen.escapeHtml(isNy ? '🎉 New Year Deal' : p.categoryShortLabel)}</div>
+            <div class="fx-orbit-price">${Foxzen.escapeHtml(Foxzen.formatPrice(p))}</div>
+            <span class="fx-orbit-badge">⚡ ${p.delivery === 'auto' ? 'Instant delivery' : 'Fast activation'}</span>
+          </a>
+        `;
+      }
+
+      updateOrbitActive();
+      orbitTimer = setInterval(() => {
+        orbitIndex = (orbitIndex + 1) % orbitProducts.length;
+        updateOrbitActive();
+      }, 3200);
+
+      window.addEventListener('foxzen:currency', updateOrbitActive);
+      heroSceneCleanup = () => window.removeEventListener('foxzen:currency', updateOrbitActive);
+      return;
     }
 
-    updateOrbitActive();
-    if (orbitTimer) clearInterval(orbitTimer);
-    orbitTimer = setInterval(() => {
-      orbitIndex = (orbitIndex + 1) % orbitProducts.length;
-      updateOrbitActive();
-    }, 3400);
+    // Scene 2: FOXZEN CHECKOUT Laser Scanner Conveyor Belt
+    if (sceneNum === 2) {
+      host.innerHTML = `
+        <div class="fx-conv-wrap" id="fxConvWrap">
+          <div class="fx-conv-receipt" id="fxConvReceipt"></div>
+          <div class="fx-conv-gate">
+            <div class="fx-conv-top"><i></i>FOXZEN CHECKOUT</div>
+            <div class="fx-conv-post l"></div>
+            <div class="fx-conv-post r"></div>
+            <div class="fx-conv-glass"><div class="fx-conv-beam"></div></div>
+          </div>
+          <div class="fx-conv-belt"></div>
+        </div>
+      `;
+      const wrap = document.getElementById('fxConvWrap');
+      const receipt = document.getElementById('fxConvReceipt');
+      const beltCount = Math.min(6, orbitProducts.length);
+      const spacing = 104;
+      const totalSpan = beltCount * spacing;
+      let nextProdIdx = 0;
 
-    window.addEventListener('foxzen:currency', updateOrbitActive);
+      const movers = Array.from({ length: beltCount }, (_, i) => {
+        const p = orbitProducts[nextProdIdx++ % orbitProducts.length];
+        const el = document.createElement('a');
+        el.className = 'fx-conv-tile';
+        el.href = p.url;
+        el.title = p.name;
+        el.innerHTML = `<img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="" /><span class="fx-conv-ok">✓</span>`;
+        wrap.appendChild(el);
+        return { el, prod: p, x: i * spacing - 80, stamped: false };
+      });
+
+      function updateReceipt(p) {
+        if (!receipt || !p) return;
+        receipt.innerHTML = `
+          <img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="" />
+          <div>
+            <div style="font-size:12.5px;font-weight:800;color:#0f172a;line-height:1.2">${Foxzen.escapeHtml(p.name)}</div>
+            <div style="font-size:11px;font-weight:700;color:#047857">✓ Verified · ${Foxzen.escapeHtml(Foxzen.formatPrice(p))}</div>
+          </div>
+        `;
+      }
+      updateReceipt(orbitProducts[0]);
+
+      let rafId = null;
+      let lastTs = performance.now();
+      function stepBelt(now) {
+        const dt = Math.min(40, now - lastTs) / 1000;
+        lastTs = now;
+        const gateCenter = (wrap.clientWidth || 480) / 2;
+
+        for (const m of movers) {
+          m.x += 62 * dt;
+          if (!m.stamped && m.x + 33 >= gateCenter) {
+            m.stamped = true;
+            m.el.classList.add('paid');
+            updateReceipt(m.prod);
+          }
+          if (m.x > totalSpan - 80) {
+            m.x -= totalSpan;
+            m.stamped = false;
+            m.el.classList.remove('paid');
+            m.prod = orbitProducts[nextProdIdx++ % orbitProducts.length];
+            m.el.href = m.prod.url;
+            m.el.title = m.prod.name;
+            const img = m.el.querySelector('img');
+            if (img) img.src = m.prod.logoSrc || '';
+          }
+          m.el.style.transform = `translate3d(${m.x}px, 0, 0)`;
+        }
+        rafId = requestAnimationFrame(stepBelt);
+      }
+      rafId = requestAnimationFrame(stepBelt);
+      heroSceneCleanup = () => {
+        if (rafId) cancelAnimationFrame(rafId);
+      };
+      return;
+    }
+
+    // Scene 3: 3D Floating Spotlight Constellation Grid
+    if (sceneNum === 3) {
+      const gridItems = orbitProducts.slice(0, 12);
+      host.innerHTML = `
+        <div class="fx-spot-caption" id="fxSpotCaption"></div>
+        <div class="fx-spot-grid" id="fxSpotGrid">
+          ${gridItems
+            .map(
+              (p, i) =>
+                `<a href="${Foxzen.escapeHtml(p.url)}" class="fx-spot-tile ${i === 0 ? 'pick' : ''}" data-sidx="${i}" title="${Foxzen.escapeHtml(p.name)}"><img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="" /></a>`
+            )
+            .join('')}
+        </div>
+      `;
+      let sIdx = 0;
+      const caption = document.getElementById('fxSpotCaption');
+      const tileEls = Array.from(host.querySelectorAll('.fx-spot-tile'));
+
+      function updateSpot() {
+        const p = gridItems[sIdx % gridItems.length];
+        if (!p) return;
+        tileEls.forEach((el, i) => el.classList.toggle('pick', i === sIdx % gridItems.length));
+        if (caption) {
+          caption.innerHTML = `<span class="dv-live-dot"></span><span>${Foxzen.escapeHtml(p.name)}</span><span style="color:#fde047;font-family:var(--font-mono)">${Foxzen.escapeHtml(Foxzen.formatPrice(p))}</span>`;
+        }
+      }
+      updateSpot();
+      orbitTimer = setInterval(() => {
+        sIdx = (sIdx + 1) % gridItems.length;
+        updateSpot();
+      }, 1900);
+      window.addEventListener('foxzen:currency', updateSpot);
+      heroSceneCleanup = () => window.removeEventListener('foxzen:currency', updateSpot);
+    }
+  }
+
+  function renderHeroOrbit(products) {
+    const initial = detectInitialHeroScene();
+    renderHeroStage(products, initial.scene);
+
+    if (!initial.locked) {
+      if (heroAutoCycleTimer) clearInterval(heroAutoCycleTimer);
+      heroAutoCycleTimer = setInterval(() => {
+        if (document.hidden) return;
+        const nextScene = (currentHeroScene % 4) + 1;
+        renderHeroStage(products, nextScene);
+      }, 12000);
+    }
   }
 
   function renderTabs() {

@@ -466,6 +466,14 @@ app.get('/orders', (req, res) => sendPage(res, 'orders.html'));
 app.get('/admin', (req, res) => sendPage(res, 'admin.html'));
 app.get('/', (req, res) => sendPage(res, 'index.html'));
 
+// Clean fallback: any non-API page route (like /1, /2, /3, /4) serves Homepage instead of "Cannot GET"
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api/') || /\.[a-z0-9]+$/i.test(req.path)) {
+    return next();
+  }
+  return sendPage(res, 'index.html');
+});
+
 // Start server + immediate live sync
 const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🚀 Foxzen Digital storefront running at http://localhost:${PORT}`);
