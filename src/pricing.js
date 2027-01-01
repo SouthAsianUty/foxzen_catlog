@@ -5,6 +5,7 @@ function round2(n) {
 function computeProductPricing(rawProduct, override = {}, settings = {}) {
   const baseUsd = Math.max(0, Number(rawProduct.basePrice ?? rawProduct.listPrice ?? 0));
   const rate = Math.max(1, Number(settings.usdToInrRate) || 88);
+  const customUsdRate = Math.max(1, Number(settings.customInrToUsdRate) || 110);
   const markupPct = Math.max(0, Number(settings.globalMarkupPercent) || 0);
   const roundInr = settings.roundInrPrices !== false;
 
@@ -29,10 +30,10 @@ function computeProductPricing(rawProduct, override = {}, settings = {}) {
     priceUsd = round2(override.customPriceUsd);
   } else if (hasCustomInr) {
     priceInr = round2(override.customPriceInr);
-    priceUsd = round2(priceInr / rate);
+    priceUsd = round2(priceInr / customUsdRate);
   } else if (hasCustomUsd) {
     priceUsd = round2(override.customPriceUsd);
-    const derivedInr = priceUsd * rate;
+    const derivedInr = priceUsd * customUsdRate;
     priceInr = roundInr ? Math.max(1, Math.ceil(derivedInr)) : round2(derivedInr);
   }
 

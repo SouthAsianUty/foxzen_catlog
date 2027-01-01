@@ -11,7 +11,9 @@ const DATA_DIR = process.env.DATA_DIR
 
 function getStorageInfo() {
   const onRailway = Boolean(process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_PROJECT_ID);
-  const hasVolume = Boolean(process.env.RAILWAY_VOLUME_MOUNT_PATH || process.env.DATA_DIR);
+  const hasVolume = onRailway
+    ? Boolean(process.env.RAILWAY_VOLUME_MOUNT_PATH)
+    : Boolean(process.env.RAILWAY_VOLUME_MOUNT_PATH || process.env.DATA_DIR);
   return {
     dataDir: DATA_DIR,
     onRailway,
@@ -68,6 +70,7 @@ function defaultSettings() {
     supportEmail: 'support@foxzendigital.com',
     defaultCurrency: 'INR',
     usdToInrRate: 88,
+    customInrToUsdRate: 110,
     globalMarkupPercent: 25,
     roundInrPrices: true,
     showLiveTicker: true,
@@ -185,6 +188,7 @@ function getPublicSettings() {
     supportEmail: s.supportEmail,
     defaultCurrency: s.defaultCurrency,
     usdToInrRate: Number(s.usdToInrRate) || 88,
+    customInrToUsdRate: Number(s.customInrToUsdRate) || 110,
     showLiveTicker: Boolean(s.showLiveTicker),
     showSupportWidget: Boolean(s.showSupportWidget),
     showNewYearTheme: s.showNewYearTheme !== false,
@@ -214,6 +218,7 @@ function updateSettings(patch) {
     'supportEmail',
     'defaultCurrency',
     'usdToInrRate',
+    'customInrToUsdRate',
     'globalMarkupPercent',
     'roundInrPrices',
     'showLiveTicker',
@@ -245,6 +250,10 @@ function updateSettings(patch) {
   if (next.usdToInrRate !== undefined) {
     const rate = Number(next.usdToInrRate);
     next.usdToInrRate = Number.isFinite(rate) && rate > 0 ? rate : 88;
+  }
+  if (next.customInrToUsdRate !== undefined) {
+    const cRate = Number(next.customInrToUsdRate);
+    next.customInrToUsdRate = Number.isFinite(cRate) && cRate > 0 ? cRate : 110;
   }
   if (next.globalMarkupPercent !== undefined) {
     const pct = Number(next.globalMarkupPercent);
@@ -540,7 +549,7 @@ function createCustomProduct(data) {
     ? String(data.category).toLowerCase()
     : 'ai';
 
-  const rate = Math.max(1, Number(getSettings().usdToInrRate) || 88);
+  const rate = Math.max(1, Number(getSettings().customInrToUsdRate) || 110);
   let priceInr = data.priceInr !== '' && data.priceInr !== undefined && data.priceInr !== null ? Number(data.priceInr) : null;
   let priceUsd = data.priceUsd !== '' && data.priceUsd !== undefined && data.priceUsd !== null ? Number(data.priceUsd) : null;
 
@@ -614,7 +623,7 @@ function updateCustomProduct(id, patch) {
   if (idx === -1) return null;
   const cur = all[idx];
   const next = { ...cur };
-  const rate = Math.max(1, Number(getSettings().usdToInrRate) || 88);
+  const rate = Math.max(1, Number(getSettings().customInrToUsdRate) || 110);
 
   if (patch.name !== undefined && String(patch.name).trim()) {
     next.name = String(patch.name).trim();

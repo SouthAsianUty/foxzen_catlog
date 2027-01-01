@@ -138,7 +138,7 @@
   }
 
   function calcLivePreview(p, inrStr, usdStr) {
-    const rate = Math.max(1, Number(adminSettings.usdToInrRate) || 88);
+    const customUsdRate = Math.max(1, Number(adminSettings.customInrToUsdRate) || 110);
     const hasInr = inrStr !== '' && inrStr !== null && Number.isFinite(Number(inrStr));
     const hasUsd = usdStr !== '' && usdStr !== null && Number.isFinite(Number(usdStr));
 
@@ -150,10 +150,10 @@
       finalUsd = Number(usdStr);
     } else if (hasInr) {
       finalInr = Number(inrStr);
-      finalUsd = Math.round((finalInr / rate) * 100) / 100;
+      finalUsd = Math.round((finalInr / customUsdRate) * 100) / 100;
     } else if (hasUsd) {
       finalUsd = Number(usdStr);
-      finalInr = adminSettings.roundInrPrices !== false ? Math.ceil(finalUsd * rate) : Math.round(finalUsd * rate * 100) / 100;
+      finalInr = adminSettings.roundInrPrices !== false ? Math.ceil(finalUsd * customUsdRate) : Math.round(finalUsd * customUsdRate * 100) / 100;
     }
 
     const profitInr = Math.round((finalInr - p.costInr) * 100) / 100;
@@ -419,7 +419,19 @@
         updateStickyBar();
       }
 
-      inrEl.addEventListener('input', markDirty);
+      inrEl.addEventListener('input', () => {
+        const rawInr = inrEl.value.trim();
+        const cRate = Math.max(1, Number(adminSettings.customInrToUsdRate) || 110);
+        if (rawInr === '') {
+          usdEl.value = '';
+        } else {
+          const numInr = Number(rawInr);
+          if (Number.isFinite(numInr) && numInr >= 0) {
+            usdEl.value = (Math.round((numInr / cRate) * 100) / 100).toFixed(2);
+          }
+        }
+        markDirty();
+      });
       usdEl.addEventListener('input', markDirty);
       if (stockEl) stockEl.addEventListener('input', markDirty);
       visEl.addEventListener('change', markDirty);
@@ -868,6 +880,8 @@
   function populateSettingsForms() {
     const s = adminSettings;
     document.getElementById('gpRate').value = s.usdToInrRate ?? 88;
+    const gpCustomUsd = document.getElementById('gpCustomUsdRate');
+    if (gpCustomUsd) gpCustomUsd.value = s.customInrToUsdRate ?? 110;
     document.getElementById('gpMarkup').value = s.globalMarkupPercent ?? 25;
     document.getElementById('gpCurrency').value = s.defaultCurrency || 'INR';
     document.getElementById('gpRoundInr').checked = s.roundInrPrices !== false;
@@ -1045,6 +1059,7 @@
     document.getElementById('saveGlobalPricingBtn')?.addEventListener('click', async () => {
       const payload = {
         usdToInrRate: Number(document.getElementById('gpRate').value),
+        customInrToUsdRate: Number(document.getElementById('gpCustomUsdRate')?.value) || 110,
         globalMarkupPercent: Number(document.getElementById('gpMarkup').value),
         defaultCurrency: document.getElementById('gpCurrency').value,
         roundInrPrices: document.getElementById('gpRoundInr').checked
@@ -1188,6 +1203,18 @@
       'apBannerUrl'
     ].forEach((id) => {
       document.getElementById(id)?.addEventListener('input', () => {
+        if (id === 'apPriceInr') {
+          const v = document.getElementById('apPriceInr')?.value?.trim();
+          const usdInput = document.getElementById('apPriceUsd');
+          const cRate = Math.max(1, Number(adminSettings.customInrToUsdRate) || 110);
+          if (usdInput) {
+            if (v === '') {
+              usdInput.value = '';
+            } else if (Number.isFinite(Number(v)) && Number(v) >= 0) {
+              usdInput.value = (Math.round((Number(v) / cRate) * 100) / 100).toFixed(2);
+            }
+          }
+        }
         if (id === 'apBannerUrl' && document.getElementById(id).value.trim()) {
           apRemoveBanner = false;
           document.getElementById('apClearBannerBtn').style.display = 'inline-flex';
