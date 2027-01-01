@@ -10,15 +10,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/shell.css?v=2" />
-  <link rel="stylesheet" href="/css/store.css?v=2" />
+  <link rel="stylesheet" href="/css/shell.css?v=12" />
+  <link rel="stylesheet" href="/css/store.css?v=12" />
 </head>
 <body>
   <div id="fx-shell-header"></div>
 
   <main>
     <!-- Hero Section -->
-    <section class="mc-hero-wrap">
+    <section class="mc-hero-wrap" id="heroSection">
+      <canvas class="fx-confetti-canvas" id="fxConfettiCanvas" aria-hidden="true"></canvas>
       <div class="mc-hero">
         <div>
           <div class="mc-eyebrow-row">
@@ -98,6 +99,31 @@
       </div>
     </section>
 
+    <!-- New Year 2027 Celebration Card -->
+    <section class="fx-ny-card-wrap" id="fxNewYearSection" style="display:none">
+      <div class="fx-ny-card">
+        <div>
+          <div class="fx-ny-card-badge">✨ Happy New Year 2027 · Special Offers</div>
+          <h2>Start 2027 Smarter With Foxzen Digital</h2>
+          <p>
+            Wishing you a successful &amp; creative 2027! Grab annual OTT plans (SonyLiv, Zee5, Hotstar, Hoichoi), Canva Edu Pro, and top AI subscriptions at unbeatable New Year prices.
+          </p>
+        </div>
+        <div class="fx-ny-card-right">
+          <div class="fx-ny-timer" id="fxNyTimer" aria-label="New Year offers countdown">
+            <div class="fx-ny-tbox"><strong id="nyDays">06</strong><span>Days</span></div>
+            <div class="fx-ny-tbox"><strong id="nyHours">12</strong><span>Hrs</span></div>
+            <div class="fx-ny-tbox"><strong id="nyMins">00</strong><span>Min</span></div>
+            <div class="fx-ny-tbox"><strong id="nySecs">00</strong><span>Sec</span></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="#products" class="fx-ny-btn-gold">Shop 2027 Deals →</a>
+            <button type="button" id="fxCelebrateBtn" class="fx-ny-cta" style="height:40px;padding:0 14px;cursor:pointer">🎆 Celebrate</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Live Catalog Section -->
     <section class="cx-section" id="products">
       <div class="cx-head">
@@ -153,7 +179,7 @@
 
   <div id="fx-shell-footer"></div>
 
-  <script src="/js/common.js?v=4"></script>
-  <script src="/js/home.js?v=4"></script>
+  <script src="/js/common.js?v=12"></script>
+  <script src="/js/home.js?v=12"></script>
 </body>
 </html>

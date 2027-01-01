@@ -880,6 +880,7 @@
     document.getElementById('setWaNum').value = s.whatsappNumber || '';
     document.getElementById('setWaCommunity').value = s.whatsappCommunityUrl || '';
     document.getElementById('setShowTicker').checked = s.showLiveTicker !== false;
+    document.getElementById('setShowNewYear').checked = s.showNewYearTheme !== false;
 
     document.getElementById('setUpiId').value = s.upiId || '';
     document.getElementById('setUpiName').value = s.upiName || '';
@@ -1411,6 +1412,7 @@
         whatsappNumber: document.getElementById('setWaNum').value.trim(),
         whatsappCommunityUrl: document.getElementById('setWaCommunity').value.trim(),
         showLiveTicker: document.getElementById('setShowTicker').checked,
+        showNewYearTheme: document.getElementById('setShowNewYear').checked,
         upiId: document.getElementById('setUpiId').value.trim(),
         upiName: document.getElementById('setUpiName').value.trim(),
         upiQrImage: document.getElementById('setUpiQrImage').value.trim(),

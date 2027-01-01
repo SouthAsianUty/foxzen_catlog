@@ -209,9 +209,20 @@
       const eyebrow = document.getElementById('heroEyebrow');
       const title = document.getElementById('heroTitle');
       const sub = document.getElementById('heroSubtitle');
-      if (eyebrow && s.heroEyebrow) eyebrow.textContent = s.heroEyebrow;
+      if (eyebrow && s.heroEyebrow) {
+        if (s.showNewYearTheme !== false) {
+          eyebrow.textContent = `🎉 Happy New Year 2027 · ${s.heroEyebrow}`;
+          eyebrow.classList.add('fx-ny-eyebrow-gold');
+        } else {
+          eyebrow.textContent = s.heroEyebrow;
+        }
+      }
       if (title && s.brandTagline) title.textContent = s.brandTagline;
       if (sub && s.heroSubtitle) sub.textContent = s.heroSubtitle;
+
+      if (s.showNewYearTheme !== false) {
+        initNewYear2027();
+      }
 
       const statP = document.getElementById('statProducts');
       const statIn = document.getElementById('statInStock');
@@ -293,6 +304,106 @@
 
     window.addEventListener('foxzen:currency', () => {
       renderGrid();
+    });
+  }
+
+  function launchHeroConfetti() {
+    const canvas = document.getElementById('fxConfettiCanvas');
+    const wrap = document.getElementById('heroSection');
+    if (!canvas || !wrap) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const colors = ['#F59E0B', '#FDE047', '#FF2E8A', '#FF4F64', '#38BDF8', '#A855F7', '#10B981'];
+    const pieces = Array.from({ length: 68 }, () => ({
+      x: Math.random() * w,
+      y: -20 - Math.random() * h * 0.65,
+      size: 5 + Math.random() * 6,
+      vx: (Math.random() - 0.5) * 1.6,
+      vy: 1.4 + Math.random() * 2.2,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.14,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      shape: Math.random() > 0.35 ? 'rect' : 'circle',
+      alpha: 0.92
+    }));
+
+    const start = performance.now();
+    const duration = 5200;
+
+    function frame(now) {
+      const elapsed = now - start;
+      ctx.clearRect(0, 0, w, h);
+      const fade = elapsed > 3800 ? Math.max(0, 1 - (elapsed - 3800) / (duration - 3800)) : 1;
+
+      for (const p of pieces) {
+        p.x += p.vx + Math.sin(elapsed * 0.002 + p.rot) * 0.35;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y > h + 20) continue;
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha * fade;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.shape === 'rect') {
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.55);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      if (elapsed < duration) {
+        requestAnimationFrame(frame);
+      } else {
+        ctx.clearRect(0, 0, w, h);
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  function initNewYear2027() {
+    const sec = document.getElementById('fxNewYearSection');
+    if (sec) sec.style.display = 'block';
+
+    // New Year Sale week countdown (through Jan 7, 2027 23:59:59 IST)
+    const targetMs = new Date('2027-01-07T23:59:59+05:30').getTime();
+    function tick() {
+      const diff = Math.max(0, targetMs - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      const elD = document.getElementById('nyDays');
+      const elH = document.getElementById('nyHours');
+      const elM = document.getElementById('nyMins');
+      const elS = document.getElementById('nySecs');
+      if (elD) elD.textContent = pad(d);
+      if (elH) elH.textContent = pad(h);
+      if (elM) elM.textContent = pad(m);
+      if (elS) elS.textContent = pad(s);
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    // Gentle celebratory confetti burst on load + Celebrate button
+    setTimeout(launchHeroConfetti, 350);
+    document.getElementById('fxCelebrateBtn')?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(launchHeroConfetti, 250);
     });
   }
 

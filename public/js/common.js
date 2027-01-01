@@ -7,7 +7,8 @@
     whatsappCommunityUrl: 'https://chat.whatsapp.com/EQwrdp89vHj9uGLPxG7I6w',
     defaultCurrency: 'INR',
     showLiveTicker: true,
-    showSupportWidget: true
+    showSupportWidget: true,
+    showNewYearTheme: true
   };
 
   let storeState = {
@@ -101,10 +102,27 @@
       ? `https://wa.me/${waNum}`
       : `https://t.me/${tgHandle}`;
 
+    const showNyRibbon =
+      s.showNewYearTheme !== false && sessionStorage.getItem('fx_ny2027_dismissed') !== '1';
+
     const headerMount = document.getElementById('fx-shell-header');
     if (headerMount) {
       headerMount.innerHTML = `
         <div class="fx-top-accent"></div>
+        ${
+          showNyRibbon
+            ? `
+          <div class="fx-ny-ribbon" id="fxNyRibbon">
+            <div class="fx-ny-ribbon-inner">
+              <span class="fx-ny-pill">🎉 2027 Special</span>
+              <span><strong>Happy New Year 2027</strong> from ${escapeHtml(brand)}! Kickstart your year with special prices on AI Tools, Streaming &amp; Pro Plans ✨</span>
+              <a href="/#products" class="fx-ny-cta">Explore 2027 Deals →</a>
+            </div>
+            <button type="button" class="fx-ny-dismiss" id="fxNyDismiss" aria-label="Dismiss New Year banner">×</button>
+          </div>
+        `
+            : ''
+        }
         <div class="dv-ticker" id="dvTicker" style="${s.showLiveTicker === false ? 'display:none' : ''}">
           <div class="dv-ticker-inner">
             <div class="dv-ticker-left">
@@ -355,6 +373,13 @@
     const mobileNav = document.getElementById('fxMobileNav');
     if (mobileBtn && mobileNav) {
       mobileBtn.onclick = () => mobileNav.classList.toggle('open');
+    }
+    const nyClose = document.getElementById('fxNyDismiss');
+    if (nyClose) {
+      nyClose.onclick = () => {
+        sessionStorage.setItem('fx_ny2027_dismissed', '1');
+        document.getElementById('fxNyRibbon')?.remove();
+      };
     }
     const footerChat = document.getElementById('fxFooterChatBtn');
     if (footerChat) {
