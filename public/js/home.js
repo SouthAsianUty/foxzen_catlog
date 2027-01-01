@@ -20,11 +20,13 @@
   let heroAutoCycleTimer = null;
   let currentHeroScene = 1;
 
+  const TOTAL_HERO_SCENES = 12;
+
   function detectInitialHeroScene() {
-    const pathMatch = window.location.pathname.match(/^\/([1-4])\/?$/);
+    const pathMatch = window.location.pathname.match(/^\/([1-9]|1[0-2])\/?$/);
     if (pathMatch) return { scene: Number(pathMatch[1]), locked: true };
     const qHero = Number(new URLSearchParams(window.location.search).get('hero'));
-    if (qHero >= 1 && qHero <= 4) return { scene: qHero, locked: true };
+    if (qHero >= 1 && qHero <= TOTAL_HERO_SCENES) return { scene: qHero, locked: true };
     return { scene: 1, locked: false };
   }
 
@@ -49,7 +51,7 @@
     stage.innerHTML = `
       <div class="fx-hero-scene" id="fxHeroSceneHost"></div>
       <div class="fx-hero-dots" aria-label="Switch hero animation">
-        ${[1, 2, 3, 4]
+        ${Array.from({ length: TOTAL_HERO_SCENES }, (_, i) => i + 1)
           .map(
             (n) =>
               `<button type="button" class="fx-hero-dot ${n === sceneNum ? 'active' : ''}" data-scene="${n}" title="Animation #${n}">${n}</button>`
@@ -242,6 +244,331 @@
       }, 1900);
       window.addEventListener('foxzen:currency', updateSpot);
       heroSceneCleanup = () => window.removeEventListener('foxzen:currency', updateSpot);
+      return;
+    }
+
+    // Scene 5: 3D Stacked Deal Card Deck
+    if (sceneNum === 5) {
+      let dIdx = 0;
+      host.innerHTML = `<div class="fx-deck-stage" id="fxDeckStage"></div>`;
+      const deckEl = document.getElementById('fxDeckStage');
+
+      function drawDeck() {
+        if (!deckEl) return;
+        const cards = [0, 1, 2].map((off) => orbitProducts[(dIdx + off) % orbitProducts.length]);
+        deckEl.innerHTML = cards
+          .map(
+            (p, pos) => `
+            <a href="${Foxzen.escapeHtml(p.url)}" class="fx-deck-card pos-${pos}">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div class="mc-card-logo" style="background:${Foxzen.escapeHtml(p.categorySoft)};width:48px;height:48px">
+                  <img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="" />
+                </div>
+                <span class="fx-orbit-badge">⚡ ${p.delivery === 'auto' ? 'Instant' : 'Fast'}</span>
+              </div>
+              <div>
+                <div style="font-size:11.5px;font-weight:700;color:${Foxzen.escapeHtml(p.categoryColor)};margin-bottom:3px">${Foxzen.escapeHtml(p.categoryShortLabel)}</div>
+                <div style="font-size:18px;font-weight:800;color:#0f172a;line-height:1.2;margin-bottom:6px">${Foxzen.escapeHtml(p.name)}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span style="font-family:var(--font-mono);font-size:24px;font-weight:800;color:#0f172a">${Foxzen.escapeHtml(Foxzen.formatPrice(p))}</span>
+                  <span style="font-size:12px;font-weight:700;color:#047857">● ${p.stock} in stock</span>
+                </div>
+              </div>
+            </a>
+          `
+          )
+          .join('');
+      }
+      drawDeck();
+      orbitTimer = setInterval(() => {
+        const topCard = deckEl?.querySelector('.fx-deck-card.pos-0');
+        if (topCard) topCard.classList.add('pos-out');
+        setTimeout(() => {
+          dIdx = (dIdx + 1) % orbitProducts.length;
+          drawDeck();
+        }, 380);
+      }, 2500);
+      window.addEventListener('foxzen:currency', drawDeck);
+      heroSceneCleanup = () => window.removeEventListener('foxzen:currency', drawDeck);
+      return;
+    }
+
+    // Scene 6: 3-Row Infinite App Stream Marquee
+    if (sceneNum === 6) {
+      const makeRow = (shift) => {
+        const seq = Array.from({ length: 10 }, (_, i) => orbitProducts[(i + shift) % orbitProducts.length]);
+        const doubled = [...seq, ...seq];
+        return doubled
+          .map(
+            (p) =>
+              `<a href="${Foxzen.escapeHtml(p.url)}" class="fx-mq-tile" title="${Foxzen.escapeHtml(p.name)}"><img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="" /></a>`
+          )
+          .join('');
+      };
+      host.innerHTML = `
+        <div class="fx-mq-wrap">
+          <div class="fx-mq-row">${makeRow(0)}</div>
+          <div class="fx-mq-row rev">${makeRow(4)}</div>
+          <div class="fx-mq-row">${makeRow(8)}</div>
+          <div class="fx-mq-pill">⚡ Live Synced · Instant Delivery</div>
+        </div>
+      `;
+      return;
+    }
+
+    // Scene 7: Instant Delivery Portal / Vault
+    if (sceneNum === 7) {
+      let vIdx = 0;
+      host.innerHTML = `
+        <div class="fx-vault-wrap">
+          <div class="fx-vault-ring"></div>
+          <div class="fx-vault-ring-inner"></div>
+          <a id="fxVaultCore" class="fx-vault-core" href="/#products"></a>
+        </div>
+      `;
+      const core = document.getElementById('fxVaultCore');
+      function updateVault() {
+        const p = orbitProducts[vIdx % orbitProducts.length];
+        if (!core || !p) return;
+        core.href = p.url;
+        core.classList.remove('pop');
+        void core.offsetWidth;
+        core.classList.add('pop');
+        core.innerHTML = `
+          <div class="fx-vault-logo"><img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="" /></div>
+          <div style="font-size:15px;font-weight:800;color:#0f172a;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${Foxzen.escapeHtml(p.name)}</div>
+          <div style="font-family:var(--font-mono);font-size:21px;font-weight:800;color:#0f172a;margin:3px 0">${Foxzen.escapeHtml(Foxzen.formatPrice(p))}</div>
+          <span class="fx-orbit-badge">✓ UNLOCKED INSTANTLY</span>
+        `;
+      }
+      updateVault();
+      orbitTimer = setInterval(() => {
+        vIdx = (vIdx + 1) % orbitProducts.length;
+        updateVault();
+      }, 2400);
+      window.addEventListener('foxzen:currency', updateVault);
+      heroSceneCleanup = () => window.removeEventListener('foxzen:currency', updateVault);
+      return;
+    }
+
+    // Scene 8: Live Stock Radar Sweep
+    if (sceneNum === 8) {
+      const blips = orbitProducts.slice(0, 8);
+      const coords = [
+        [24, 30], [72, 24], [80, 56], [68, 76],
+        [34, 78], [20, 58], [48, 22], [52, 62]
+      ];
+      host.innerHTML = `
+        <div class="fx-radar-wrap" id="fxRadarWrap">
+          <div class="fx-radar-circle" style="width:92px;height:92px"></div>
+          <div class="fx-radar-circle" style="width:176px;height:176px"></div>
+          <div class="fx-radar-circle" style="width:256px;height:256px"></div>
+          <div class="fx-radar-sweep"></div>
+          ${blips
+            .map(
+              (p, i) =>
+                `<a href="${Foxzen.escapeHtml(p.url)}" class="fx-radar-blip" data-ridx="${i}" style="left:${coords[i][0]}%;top:${coords[i][1]}%" title="${Foxzen.escapeHtml(p.name)}"><img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="" /></a>`
+            )
+            .join('')}
+          <div class="fx-radar-readout" id="fxRadarReadout">● Scanning Live Stock...</div>
+        </div>
+      `;
+      let rIdx = 0;
+      const blipEls = Array.from(host.querySelectorAll('.fx-radar-blip'));
+      const readout = document.getElementById('fxRadarReadout');
+      function pingNext() {
+        const p = blips[rIdx % blips.length];
+        if (!p) return;
+        blipEls.forEach((b, i) => b.classList.toggle('ping', i === rIdx % blips.length));
+        if (readout) {
+          readout.textContent = `● ${p.name.slice(0, 22)} · ${Foxzen.formatPrice(p)}`;
+        }
+      }
+      pingNext();
+      orbitTimer = setInterval(() => {
+        rIdx = (rIdx + 1) % blips.length;
+        pingNext();
+      }, 1500);
+      window.addEventListener('foxzen:currency', pingNext);
+      heroSceneCleanup = () => window.removeEventListener('foxzen:currency', pingNext);
+      return;
+    }
+
+    // Scene 9: 3-Reel Deal Spinner Jackpot
+    if (sceneNum === 9) {
+      let spIdx = 0;
+      host.innerHTML = `
+        <div class="fx-reel-box">
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:800;letter-spacing:0.14em;color:#fde047">★ FOXZEN DEAL SPINNER ★</div>
+          <div class="fx-reel-windows">
+            <div class="fx-reel-win" id="fxReel0"><img src="" alt="" /></div>
+            <div class="fx-reel-win" id="fxReel1"><img src="" alt="" /></div>
+            <div class="fx-reel-win" id="fxReel2"><img src="" alt="" /></div>
+          </div>
+          <a id="fxReelInfo" href="/#products" style="display:block;color:#ffffff"></a>
+        </div>
+      `;
+      const wins = [0, 1, 2].map((i) => document.getElementById(`fxReel${i}`));
+      const info = document.getElementById('fxReelInfo');
+      let timeouts = [];
+
+      function spinJackpot() {
+        const p = orbitProducts[spIdx % orbitProducts.length];
+        if (!p) return;
+        wins.forEach((w) => w?.classList.add('spinning'));
+        wins.forEach((w, i) => {
+          const t = setTimeout(() => {
+            if (!w) return;
+            w.classList.remove('spinning');
+            const img = w.querySelector('img');
+            if (img) img.src = p.logoSrc || '';
+          }, 420 + i * 240);
+          timeouts.push(t);
+        });
+        const tInfo = setTimeout(() => {
+          if (!info) return;
+          info.href = p.url;
+          info.innerHTML = `
+            <div style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${Foxzen.escapeHtml(p.name)}</div>
+            <div style="font-family:var(--font-mono);font-size:20px;font-weight:800;color:#34d399;margin-top:2px">${Foxzen.escapeHtml(Foxzen.formatPrice(p))} <span style="font-size:11px;color:#cbd5e1;font-family:var(--font-sans)">· Instant Buy →</span></div>
+          `;
+        }, 950);
+        timeouts.push(tInfo);
+      }
+
+      spinJackpot();
+      orbitTimer = setInterval(() => {
+        spIdx = (spIdx + 1) % orbitProducts.length;
+        spinJackpot();
+      }, 3100);
+      heroSceneCleanup = () => timeouts.forEach((t) => clearTimeout(t));
+      return;
+    }
+
+    // Scene 10: Anti-Gravity Floating Orbs
+    if (sceneNum === 10) {
+      const orbs = orbitProducts.slice(0, 9);
+      const layout = [
+        { l: 10, t: 18, s: 64, d: 3.6 }, { l: 34, t: 8, s: 72, d: 4.2 }, { l: 62, t: 14, s: 62, d: 3.8 },
+        { l: 82, t: 28, s: 58, d: 4.5 }, { l: 18, t: 54, s: 68, d: 4.1 }, { l: 46, t: 48, s: 78, d: 3.5 },
+        { l: 74, t: 62, s: 66, d: 4.4 }, { l: 32, t: 74, s: 54, d: 3.9 }, { l: 60, t: 76, s: 56, d: 4.3 }
+      ];
+      host.innerHTML = `
+        <div class="fx-spot-caption" id="fxOrbCaption"></div>
+        <div class="fx-orb-stage">
+          ${orbs
+            .map((p, i) => {
+              const cfg = layout[i];
+              return `<a href="${Foxzen.escapeHtml(p.url)}" class="fx-float-orb" data-oidx="${i}" style="left:${cfg.l}%;top:${cfg.t}%;width:${cfg.s}px;height:${cfg.s}px;--dur:${cfg.d}s" title="${Foxzen.escapeHtml(p.name)}"><img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="" /></a>`;
+            })
+            .join('')}
+        </div>
+      `;
+      let oIdx = 0;
+      const orbEls = Array.from(host.querySelectorAll('.fx-float-orb'));
+      const cap = document.getElementById('fxOrbCaption');
+      function pickOrb() {
+        const p = orbs[oIdx % orbs.length];
+        if (!p) return;
+        orbEls.forEach((el, i) => el.classList.toggle('active', i === oIdx % orbs.length));
+        if (cap) {
+          cap.innerHTML = `<span>✨ ${Foxzen.escapeHtml(p.name)}</span><span style="color:#fde047;font-family:var(--font-mono)">${Foxzen.escapeHtml(Foxzen.formatPrice(p))}</span>`;
+        }
+      }
+      pickOrb();
+      orbitTimer = setInterval(() => {
+        oIdx = (oIdx + 1) % orbs.length;
+        pickOrb();
+      }, 2000);
+      window.addEventListener('foxzen:currency', pickOrb);
+      heroSceneCleanup = () => window.removeEventListener('foxzen:currency', pickOrb);
+      return;
+    }
+
+    // Scene 11: Sine-Wave Aurora Ribbon
+    if (sceneNum === 11) {
+      const waveItems = orbitProducts.slice(0, 9);
+      host.innerHTML = `
+        <div class="fx-spot-caption">⚡ Foxzen Live Digital Stream</div>
+        <div class="fx-wave-stage" id="fxWaveStage">
+          ${waveItems
+            .map(
+              (p) =>
+                `<a href="${Foxzen.escapeHtml(p.url)}" class="fx-wave-node" title="${Foxzen.escapeHtml(p.name)}"><img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="" /></a>`
+            )
+            .join('')}
+        </div>
+      `;
+      const waveStage = document.getElementById('fxWaveStage');
+      const nodes = Array.from(waveStage.querySelectorAll('.fx-wave-node'));
+      let rafWave = null;
+      function animWave(ts) {
+        const w = waveStage.clientWidth || 440;
+        const h = waveStage.clientHeight || 270;
+        const t = ts * 0.0024;
+        nodes.forEach((el, i) => {
+          const frac = (i + 0.5) / nodes.length;
+          const x = 24 + frac * (w - 48);
+          const y = h * 0.54 + Math.sin(t + i * 0.72) * 58;
+          const sc = 0.88 + 0.24 * Math.cos(t + i * 0.72);
+          el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${sc.toFixed(3)})`;
+          el.style.zIndex = sc > 1 ? '5' : '2';
+        });
+        rafWave = requestAnimationFrame(animWave);
+      }
+      rafWave = requestAnimationFrame(animWave);
+      heroSceneCleanup = () => {
+        if (rafWave) cancelAnimationFrame(rafWave);
+      };
+      return;
+    }
+
+    // Scene 12: Foxzen 'F' Brand Logo Constellation
+    if (sceneNum === 12) {
+      const fGrid = [
+        [1, 1, 1, 1, 1],
+        [1, 0, 0, 0, 0],
+        [1, 1, 1, 1, 0],
+        [1, 0, 0, 0, 0],
+        [1, 0, 0, 0, 0],
+        [1, 0, 0, 0, 0]
+      ];
+      const pts = [];
+      fGrid.forEach((row, r) => {
+        row.forEach((v, c) => {
+          if (v) pts.push({ x: 56 + c * 39, y: 26 + r * 39 });
+        });
+      });
+
+      host.innerHTML = `<div class="fx-fconst-stage" id="fxFConst"></div>`;
+      const box = document.getElementById('fxFConst');
+      const tiles = pts.map((pt, i) => {
+        const p = orbitProducts[i % orbitProducts.length];
+        const el = document.createElement('a');
+        el.className = 'fx-fconst-tile';
+        el.href = p.url;
+        el.title = p.name;
+        el.innerHTML = `<img src="${Foxzen.escapeHtml(p.logoSrc || '')}" alt="" />`;
+        box.appendChild(el);
+        return { el, pt };
+      });
+
+      function formF() {
+        tiles.forEach(({ el }) => {
+          el.style.transition = 'none';
+          el.style.opacity = '0.2';
+          el.style.transform = `translate3d(${Math.random() * 260}px, ${Math.random() * 240}px, 0) scale(0.5)`;
+        });
+        void box.offsetWidth;
+        tiles.forEach(({ el, pt }, i) => {
+          const delay = i * 45;
+          el.style.transition = `transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, opacity 0.5s ease ${delay}ms`;
+          el.style.opacity = '1';
+          el.style.transform = `translate3d(${pt.x}px, ${pt.y}px, 0) scale(1)`;
+        });
+      }
+      formF();
+      orbitTimer = setInterval(formF, 5200);
     }
   }
 
@@ -253,9 +580,9 @@
       if (heroAutoCycleTimer) clearInterval(heroAutoCycleTimer);
       heroAutoCycleTimer = setInterval(() => {
         if (document.hidden) return;
-        const nextScene = (currentHeroScene % 4) + 1;
+        const nextScene = (currentHeroScene % TOTAL_HERO_SCENES) + 1;
         renderHeroStage(products, nextScene);
-      }, 12000);
+      }, 10000);
     }
   }
 
