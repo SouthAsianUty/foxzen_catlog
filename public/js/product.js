@@ -26,6 +26,14 @@
     return Number(price) || 0;
   }
 
+  function extractYouTubeId(url) {
+    if (!url || typeof url !== 'string') return null;
+    const match = url.match(
+      /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+    );
+    return match ? match[1] : null;
+  }
+
   function parseSteps(setupGuide) {
     const fallback = [
       'Choose your quantity and complete checkout using UPI Instant QR, Binance Pay, USDT or WhatsApp/Telegram.',
@@ -63,6 +71,7 @@
         : `<span style="color:#047857;font-weight:700">● In stock · ${p.stock} available</span>`;
 
     const steps = parseSteps(p.setupGuide);
+    const ytId = extractYouTubeId(p.videoUrl);
 
     root.innerHTML = `
       <nav class="pd-breadcrumb">
@@ -241,6 +250,28 @@
                     `
                     )
                     .join('')}
+                </div>
+              </div>
+            `
+              : ''
+          }
+
+          ${
+            ytId
+              ? `
+              <div class="pd-block">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+                  <h2 style="margin:0">🎬 Setup Tutorial Video</h2>
+                  <a href="https://www.youtube.com/watch?v=${Foxzen.escapeHtml(ytId)}" target="_blank" rel="noopener" style="font-size:13px;font-weight:700;color:#2563eb;text-decoration:underline">Watch on YouTube ↗</a>
+                </div>
+                <div class="pd-video-wrap">
+                  <iframe
+                    src="https://www.youtube-nocookie.com/embed/${Foxzen.escapeHtml(ytId)}?rel=0"
+                    title="Tutorial Video"
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                  ></iframe>
                 </div>
               </div>
             `

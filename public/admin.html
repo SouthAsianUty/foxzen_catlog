@@ -320,9 +320,13 @@
                   <label for="apOverview">About This Product (Full Overview)</label>
                   <textarea id="apOverview" rows="4" class="co-textarea" placeholder="Describe everything the buyer gets with this plan..."></textarea>
                 </div>
-                <div class="co-field" style="margin-bottom:0">
+                <div class="co-field">
                   <label for="apNotes">Highlight Notice Banner (yellow callout box on product page)</label>
                   <input id="apNotes" class="co-input" placeholder="e.g. Fast activation via WhatsApp +918081031163" />
+                </div>
+                <div class="co-field" style="margin-bottom:0">
+                  <label for="apVideoUrl">Tutorial Video URL (YouTube, optional)</label>
+                  <input id="apVideoUrl" class="co-input" placeholder="https://www.youtube.com/watch?v=..." />
                 </div>
               </div>
 
@@ -541,6 +545,7 @@
         <div class="co-field"><label>How It Works / Setup Steps (1 step per line)</label><textarea id="editProdSetup" rows="3" class="co-textarea" placeholder="1. Complete payment via UPI or Binance Pay&#10;2. Receive credentials instantly in My Orders"></textarea></div>
         <div class="co-field"><label>Activation &amp; Terms</label><textarea id="editProdTerms" rows="4" class="co-textarea"></textarea></div>
         <div class="co-field"><label>Highlight Notice Banner (yellow callout box on product page)</label><textarea id="editProdNotes" rows="2" class="co-textarea" placeholder="e.g. Instant WhatsApp activation available"></textarea></div>
+        <div class="co-field"><label>Tutorial Video URL (YouTube, optional)</label><input id="editProdVideoUrl" class="co-input" placeholder="https://www.youtube.com/watch?v=..." /></div>
 
         <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin-bottom:18px;cursor:pointer">
           <input id="editProdFeatured" type="checkbox" /> Pin as Featured Product (shows at top of catalog)
@@ -690,7 +695,7 @@
 
   <div class="adm-toast" id="admToast"></div>
 
-  <script src="/js/common.js?v=13"></script>
-  <script src="/js/admin.js?v=13"></script>
+  <script src="/js/common.js?v=17"></script>
+  <script src="/js/admin.js?v=17"></script>
 </body>
 </html>

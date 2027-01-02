@@ -625,6 +625,8 @@
     document.getElementById('apShortDesc').value = isEdit ? prod.shortDescription || '' : '';
     document.getElementById('apOverview').value = isEdit ? prod.overview || '' : '';
     document.getElementById('apNotes').value = isEdit ? prod.customNotes || '' : '';
+    const apVid = document.getElementById('apVideoUrl');
+    if (apVid) apVid.value = isEdit ? prod.videoUrl || '' : '';
     document.getElementById('apTerms').value = isEdit ? prod.terms || '' : '';
 
     // Dynamic Features
@@ -789,6 +791,8 @@
     document.getElementById('editProdSetup').value = prod.customSetupGuide || prod.setupGuide || '';
     document.getElementById('editProdTerms').value = prod.customTerms || prod.terms || '';
     document.getElementById('editProdNotes').value = prod.customNotes || '';
+    const epVid = document.getElementById('editProdVideoUrl');
+    if (epVid) epVid.value = prod.customVideoUrl || prod.videoUrl || '';
     document.getElementById('editProdFeatured').checked = Boolean(prod.featured);
     document.getElementById('admProdModal').classList.add('open');
   }
@@ -1272,6 +1276,7 @@
         shortDescription: document.getElementById('apShortDesc').value.trim(),
         overview: document.getElementById('apOverview').value.trim(),
         customNotes: document.getElementById('apNotes').value.trim(),
+        videoUrl: document.getElementById('apVideoUrl')?.value?.trim() || '',
         features,
         setupGuide: steps,
         terms: document.getElementById('apTerms').value.trim()
@@ -1350,6 +1355,7 @@
         customSetupGuide: document.getElementById('editProdSetup').value.trim(),
         customTerms: document.getElementById('editProdTerms').value.trim(),
         customNotes: document.getElementById('editProdNotes').value.trim(),
+        customVideoUrl: document.getElementById('editProdVideoUrl')?.value?.trim() || '',
         featured: document.getElementById('editProdFeatured').checked
       };
       const res = await fetch(`/api/admin/products/${id}`, {

@@ -155,6 +155,13 @@ function initStore() {
         customProductsCache.unshift(sp);
         existingCustomIds.add(sid);
         mergedAnyCustom = true;
+      } else if (existingCustomIds.has(sid) && sp.videoUrl) {
+        // Backfill newly added tutorial videoUrl on existing seeded products without touching prices/stock
+        const existingItem = customProductsCache.find((x) => String(x.id) === sid);
+        if (existingItem && existingItem.videoUrl === undefined) {
+          existingItem.videoUrl = sp.videoUrl;
+          mergedAnyCustom = true;
+        }
       }
     }
   }
@@ -341,6 +348,7 @@ function sanitizeOverridePatch(patch, existing = {}) {
     next.customDelivery = ['auto', 'manual'].includes(d) ? d : '';
   }
   if (patch.customNotes !== undefined) next.customNotes = String(patch.customNotes || '').trim();
+  if (patch.customVideoUrl !== undefined) next.customVideoUrl = String(patch.customVideoUrl || '').trim();
   next.updatedAt = new Date().toISOString();
   return next;
 }
@@ -603,6 +611,7 @@ function createCustomProduct(data) {
     setupGuide: String(data.setupGuide || '').trim(),
     terms: String(data.terms || '').trim(),
     customNotes: String(data.customNotes || '').trim(),
+    videoUrl: String(data.videoUrl || '').trim(),
     logoSrc,
     bannerSrc,
     featured: Boolean(data.featured),
@@ -697,6 +706,9 @@ function updateCustomProduct(id, patch) {
   }
   if (patch.customNotes !== undefined) {
     next.customNotes = String(patch.customNotes || '').trim();
+  }
+  if (patch.videoUrl !== undefined || patch.customVideoUrl !== undefined) {
+    next.videoUrl = String(patch.videoUrl ?? patch.customVideoUrl ?? '').trim();
   }
   if (patch.minQty !== undefined && patch.minQty !== '') {
     const mq = Math.floor(Number(patch.minQty));
