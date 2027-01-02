@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="c3Bg" cx="72%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="46%" stop-color="#FCE7F3"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </radialGradient>
+    <linearGradient id="c3Brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF2E8A"/>
+      <stop offset="48%" stop-color="#D97757"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="c3Tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="50%" stop-color="#7C2D12"/>
+      <stop offset="100%" stop-color="#D97757"/>
+    </linearGradient>
+    <linearGradient id="c3Ped" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <filter id="c3Sh" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#7C2D12" flood-opacity="0.32"/>
+    </filter>
+    <filter id="c3PSh" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#c3Bg)"/>
+  <circle cx="570" cy="270" r="220" stroke="#F59E0B" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="6 8"/>
+  <circle cx="570" cy="270" r="158" stroke="#FF2E8A" stroke-opacity="0.2" stroke-width="1.5"/>
+
+  <g transform="translate(602, 34)">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="url(#c3Brand)"/>
+    <path d="M6.5 7.5L10.5 11H17.5L21.5 7.5L20.5 16.5L14 22L7.5 16.5L6.5 7.5Z" fill="#FFFFFF"/>
+    <path d="M11 13.5H17L14 18.2L11 13.5Z" fill="url(#c3Brand)"/>
+    <text x="36" y="19" fill="url(#c3Brand)" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="15" font-weight="800" letter-spacing="0.8">FOXZEN DIGITAL</text>
+  </g>
+
+  <g transform="translate(56, 130)">
+    <rect x="0" y="0" width="234" height="32" rx="16" fill="#0F172A"/>
+    <circle cx="18" cy="16" r="4.5" fill="#FDE047"/>
+    <text x="31" y="21" fill="#FDE047" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="12" font-weight="800" letter-spacing="1.1">MAX 20X · 30 DAYS</text>
+
+    <text x="0" y="98" fill="#0F172A" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="52" font-weight="800" letter-spacing="-1.5">Claude 20x</text>
+    <text x="0" y="140" fill="url(#c3Brand)" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="24" font-weight="800">20M Credits / 5 Hrs · Auto-Reset</text>
+
+    <text x="0" y="206" fill="#64748B" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="19" font-weight="600">Only</text>
+    <text x="52" y="209" fill="#0F172A" font-family="JetBrains Mono, monospace" font-size="40" font-weight="800">₹5,800</text>
+    <text x="218" y="206" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700">/ $52.73</text>
+
+    <rect x="0" y="244" width="388" height="36" rx="18" fill="#ECFDF5" stroke="#A7F3D0"/>
+    <text x="16" y="267" fill="#047857" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="13.5" font-weight="700">✓ Ultra Power Quota · Claude Desktop &amp; Coding IDEs</text>
+  </g>
+
+  <g transform="translate(565, 295)">
+    <ellipse cx="0" cy="118" rx="116" ry="24" fill="url(#c3Ped)" stroke="url(#c3Brand)" stroke-opacity="0.55" stroke-width="2" filter="url(#c3PSh)"/>
+    <ellipse cx="0" cy="114" rx="84" ry="13" fill="#FFFFFF" fill-opacity="0.85"/>
+
+    <g transform="translate(-88, -108) rotate(-6 88 88)" filter="url(#c3Sh)">
+      <rect width="176" height="176" rx="38" fill="#FFFFFF"/>
+      <rect x="16" y="16" width="144" height="144" rx="28" fill="url(#c3Tile)"/>
+      <g stroke="#FDE047" stroke-width="8.5" stroke-linecap="round">
+        <line x1="88" y1="42" x2="88" y2="134"/>
+        <line x1="42" y1="88" x2="134" y2="88"/>
+        <line x1="55.5" y1="55.5" x2="120.5" y2="120.5"/>
+        <line x1="120.5" y1="55.5" x2="55.5" y2="120.5"/>
+      </g>
+      <circle cx="88" cy="88" r="12" fill="#FFFFFF"/>
+      <rect x="86" y="12" width="78" height="26" rx="13" fill="#0F172A"/>
+      <text x="125" y="29" text-anchor="middle" fill="#FDE047" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800">20X · MAX</text>
+    </g>
+  </g>
+</svg>
